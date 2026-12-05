@@ -1,0 +1,9 @@
+head	type	kv_rows	queries	pass	override_kernel	override_identical_to_control	default_identical_to_control	override_us	default_us	control_us	override_over_control	control_fixup
+128	q4_0	8192	40	1	direct	NO	yes	72.6	98.3	98.4	0.738	general
+128	q4_0	8192	40	2	direct	NO	yes	72.6	98.2	98.3	0.739	general
+128	q4_0	8192	64	1	direct	yes	yes	76.8	100.2	100.3	0.766	uniform
+128	q4_0	8192	64	2	direct	yes	yes	76.8	100.0	100.3	0.766	uniform
+128	q8_0	8192	40	1	direct	NO	yes	67.6	83.4	84.9	0.796	general
+128	q8_0	8192	40	2	direct	NO	yes	67.6	83.8	83.5	0.810	general
+128	q8_0	8192	64	1	direct	yes	yes	88.7	85.4	85.5	1.037	uniform
+128	q8_0	8192	64	2	direct	yes	yes	70.4	85.6	85.5	0.823	uniform

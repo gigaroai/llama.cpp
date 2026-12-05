@@ -251,3 +251,24 @@ named. receipts: docs/lance/receipts/
 - Would change if: a count up to 32 is measured to differ from control on an Ampere or newer card; or the
   direct load can be made to follow the conversion wherever the general fixup runs (then the limit is set by
   time alone, as entry 6 intended).
+
+## 14. The limits of entries 9, 11 and 13 were measured as built
+
+- Decided: 2026-12-03. The limits stand as they are in 106b7f3a9: from Ampere 32 queries; on Turing 28 (q8_0,
+  head size 256), 32 (q8_0, head size 128), 4 (q4_0), none with head size 64. The identity claim of entry 7 is
+  made for the RTX 4090 and the RTX 8000 with this code, and by inference for the RTX 5090.
+- Instead of: claiming identity from the sweeps of earlier builds with higher limits, which is how entries 6
+  and 13 were derived.
+- Evidence: the code as built, no environment variable set, against control. RTX 4090: every query count 1-128
+  at 8192 rows for head sizes 256, 128 and 64 and every count 1-40 at 32768 and 131072 rows for head sizes 256
+  and 128, q8_0 and q4_0: bit-identical at every count (2,464 runs); no count up to 32 slower than control in
+  two passes (0.13-0.84 of its time at 4-32 queries). Qwen3.8 27B Q4_K_M: perplexity and KL divergence for q4_0
+  and q8_0 at batch sizes 1, 16, 32, 40 and 64 with byte-identical logits; HumanEval+ 164 of 164 replies
+  identical for q4_0 and for q8_0, MBPP+ 378 of 378 for q4_0; generation with speculative decoding x1.29 at 64K
+  and x1.90 at 249K prompt tokens, text identical; without speculation x1.00, and x1.46 with scripts/hiperf at
+  249K (text differs). RTX 8000: 96 of 96 shapes bit-identical. FLASH_ATTN_EXT passes in control and every
+  switch arm on both cards. receipts: docs/lance/receipts/
+- Cost: none.
+- Would change if: as entries 9, 11 and 13. Not run with this code: an RTX 5090 (identical at 1-80 queries with
+  head size 256 and at every count with head sizes 128 and 64 on an earlier build); q8_0 with a 262144 context
+  on 24 GB (does not fit; q8_0 model runs used 131072).
