@@ -1,0 +1,15 @@
+mode	prompt_tokens	arm	repeat	tokens_per_second	reply_sha256_12	threads
+MTP draft n-max 2	64211	control	1	58.41	91f28311b2d9	13
+MTP draft n-max 2	248805	control	1	31.80	e670e865f9a8	13
+MTP draft n-max 2	64211	control	2	58.32	91f28311b2d9	13
+MTP draft n-max 2	248805	control	2	31.90	e670e865f9a8	13
+MTP draft n-max 2	64211	candidate default	1	75.36	91f28311b2d9	13
+MTP draft n-max 2	248805	candidate default	1	61.83	e670e865f9a8	13
+MTP draft n-max 2	64211	candidate default	2	75.56	91f28311b2d9	13
+MTP draft n-max 2	248805	candidate default	2	62.24	e670e865f9a8	13
+no speculation	248805	control	1	27.31	156842f7373d	13
+no speculation	248805	control	2	27.19	156842f7373d	13
+no speculation	248805	candidate default	1	27.27	156842f7373d	13
+no speculation	248805	candidate default	2	27.17	156842f7373d	13
+no speculation	248805	candidate via scripts/hiperf	1	38.94	b7df3879e5bd	13
+no speculation	248805	candidate via scripts/hiperf	2	38.82	b7df3879e5bd	13
