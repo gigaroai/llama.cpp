@@ -535,7 +535,8 @@ static bool ggml_cuda_flash_attn_ext_mma_f16_shall_use_quant(const int cc, const
             if (!GGML_CUDA_FA_Q4_0_Q4_0 || !enabled) {
                 return false;
             }
-            n_batch_max = 4;
+            // with more queries the conversion was only measured to be slower for head size 128 from Ampere
+            n_batch_max = ampere_mma_available(cc) && K->ne[0] == 128 ? 64 : 4;
         } break;
         case GGML_TYPE_Q8_0: {
             static const bool enabled = [] {
