@@ -527,6 +527,16 @@ static bool ggml_cuda_flash_attn_ext_mma_f16_shall_use_quant(const int cc, const
 
     int64_t n_batch_max = 0;
     switch (K->type) {
+        case GGML_TYPE_Q4_0: {
+            static const bool enabled = [] {
+                const char * env = getenv("GGML_CUDA_FA_Q4_MMA");
+                return env == nullptr || atoi(env) != 0;
+            }();
+            if (!GGML_CUDA_FA_Q4_0_Q4_0 || !enabled) {
+                return false;
+            }
+            n_batch_max = 4;
+        } break;
         case GGML_TYPE_Q8_0: {
             static const bool enabled = [] {
                 const char * env = getenv("GGML_CUDA_FA_Q8_MMA");
@@ -569,6 +579,12 @@ static void ggml_cuda_flash_attn_ext_mma_f16(ggml_backend_cuda_context & ctx, gg
 
 #if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
     if (ggml_cuda_flash_attn_ext_mma_f16_shall_use_quant(ggml_cuda_info().devices[ggml_cuda_get_device()].cc, dst)) {
+        if constexpr (GGML_CUDA_FA_Q4_0_Q4_0) {
+            if (K->type == GGML_TYPE_Q4_0 && V->type == GGML_TYPE_Q4_0) {
+                ggml_cuda_flash_attn_ext_mma_f16_switch_head_size_quant<GGML_TYPE_Q4_0, GGML_TYPE_Q4_0>(ctx, dst);
+                return;
+            }
+        }
         if constexpr (GGML_CUDA_FA_Q8_0_Q8_0) {
             if (K->type == GGML_TYPE_Q8_0 && V->type == GGML_TYPE_Q8_0) {
                 ggml_cuda_flash_attn_ext_mma_f16_switch_head_size_quant<GGML_TYPE_Q8_0, GGML_TYPE_Q8_0>(ctx, dst);
