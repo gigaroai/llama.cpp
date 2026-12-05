@@ -616,6 +616,16 @@ bool ggml_cuda_flash_attn_ext_mma_f16_shall_prefetch_KV(const int cc, const ggml
     return enabled && cc == GGML_CUDA_CC_TURING && Q->ne[1] <= 4 && dst->src[5] == nullptr;
 }
 
+// Whether ops for which the vec kernel would be used are run with the MMA kernel instead if it reads their K/V data directly.
+// The vec kernel does its arithmetic differently so this changes the results slightly, it is opt-in.
+static bool ggml_cuda_flash_attn_ext_mma_f16_shall_reroute_vec() {
+    static const bool enabled = [] {
+        const char * env = getenv("GGML_CUDA_FA_MMA_REROUTE_VEC");
+        return env != nullptr && atoi(env) != 0;
+    }();
+    return enabled;
+}
+
 static void ggml_cuda_flash_attn_ext_mma_f16(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
     const ggml_tensor * K = dst->src[1];
     const ggml_tensor * V = dst->src[2];
@@ -947,8 +957,8 @@ static best_fattn_kernel ggml_cuda_get_best_fattn_kernel(const int device, const
                         !(gqa_ratio > 4 && (Q->ne[0] >= 256 || K->ne[1] >= 8192))) {
                     return BEST_FATTN_KERNEL_VEC;
                 }
-            } else if (!ggml_cuda_flash_attn_ext_mma_f16_shall_use_quant(cc, dst)) {
-                // the MMA kernel would convert the K/V data to f16
+            } else if (!(ggml_cuda_flash_attn_ext_mma_f16_shall_reroute_vec() && ggml_cuda_flash_attn_ext_mma_f16_shall_use_quant(cc, dst))) {
+                // the MMA kernel would convert the K/V data to f16 or it is not preferred over the vec kernel
                 if (cc >= GGML_CUDA_CC_ADA_LOVELACE) {
                     if (Q->ne[1] <= 2) {
                         return BEST_FATTN_KERNEL_VEC;
