@@ -99,3 +99,4 @@ ran).
 | turing-head/summary.txt | check of the head on Turing: FLASH_ATTN_EXT per arm, single ops against control and against the commit before | RTX 8000 | 2026-12-03 | 264f7f0bc | 3, 6 |
 | turing-head/fa-arms.tsv | FLASH_ATTN_EXT pass counts per arm | RTX 8000 | 2026-12-03 | 264f7f0bc | 3, 6 |
 | turing-head/h2h.tsv | single ops, head sizes 256 and 128, q8_0 and q4_0, 1-32 queries, 8192 and 131072 rows: time and bit-identity | RTX 8000 | 2026-12-03 | 264f7f0bc | 3, 6 |
+| turing-limit/q8-direct-vs-control.tsv | q8_0, direct load (`GGML_CUDA_FA_Q8_MMA_MAX_QUERIES=32`) against control: head size 256 with 16-32 queries, head size 128 with 24 and 32, three row counts, two passes: time and bit-identity | RTX 8000 | 2026-12-03 | 264f7f0bc | 9 |
