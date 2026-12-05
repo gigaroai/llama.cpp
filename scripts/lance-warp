@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs a command with the CUDA MMA flash attention kernel also used where the vec kernel would be,
+# for the ops whose q8_0/q4_0 K/V data it reads directly (GGML_CUDA_FA_MMA_REROUTE_VEC=1).
+# This changes which kernel handles single-token decode, so output can differ slightly from stock llama.cpp.
+
+if [ $# -eq 0 ]; then
+    echo "usage: $0 <command> [arguments...]" >&2
+    echo "  runs the command with GGML_CUDA_FA_MMA_REROUTE_VEC=1" >&2
+    echo "  example: $0 llama-server -m model.gguf -ctk q8_0 -ctv q8_0" >&2
+    exit 2
+fi
+
+export GGML_CUDA_FA_MMA_REROUTE_VEC=1
+exec "$@"
