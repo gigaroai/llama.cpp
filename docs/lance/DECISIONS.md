@@ -163,3 +163,15 @@ named. receipts: docs/lance/receipts/
 - Would change if: 29, 30 or 31 queries are measured within the rule (raise it); a count up to 28 is measured to
   differ from control or to be more than 3% slower on a Turing card (lower it); or head size 64 or 128 is
   measured more than 3% slower up to 32 queries (then they get their own number).
+
+## 10. Addition to entry 9: 29 to 31 queries were measured too
+
+- Decided: 2026-12-03. The Turing limit of 28 queries for q8_0 with head size 256 (entry 9) stands; the counts
+  entry 9 lists as not measured between 28 and 32 have since been measured.
+- Instead of: leaving entry 9's "not measured" line as the last word.
+- Evidence: RTX 8000, head size 256, q8_0, direct load forced with `GGML_CUDA_FA_Q8_MMA_MAX_QUERIES=32` against
+  control, two passes: time direct / control 1.066, 1.069, 1.071 with 29, 30, 31 queries at 8192 rows and 1.105,
+  1.101, 1.100 at 131072 rows; results bit-identical. So 28 is the last count that is not slower at those row
+  counts. The table is not in docs/lance/receipts/.
+- Cost: none.
+- Would change if: as entry 9.
