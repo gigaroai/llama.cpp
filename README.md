@@ -43,8 +43,8 @@ Theme song: [Dryer Core](https://youtu.be/K_6vbhXTOSQ)
 > The last line of the command is speculative decoding, which the numbers above use and Qwen3.8 supports. Without
 > it, generation in the default mode runs at upstream's speed; `scripts/hiperf` is the switch for that case.
 >
-> NVIDIA RTX 20-series and newer. No flag turns it on. What it does, what we tested, the limits and the
-> honest part: **[docs/lance/README.md](docs/lance/README.md)**.
+> NVIDIA RTX 20-series and newer. No flag turns it on. What it does, what we tested and where its limits
+> are: **[docs/lance/README.md](docs/lance/README.md)**.
 >
 > Everything below this box is the llama.cpp README, unchanged.
 

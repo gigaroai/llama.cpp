@@ -23,12 +23,10 @@ Daily driver in this lab since September 2026, in Qwen Code, on real projects.
 Theme song: [Dryer Core](https://youtu.be/K_6vbhXTOSQ)
 
 **LANCE makes llama.cpp read a quantized KV cache where it sits, instead of unpacking it to 16-bit floats
-first.** With a long context that unpacking is most of what your GPU does for every token. Skip it and
-the gain over upstream grows with the context: both get slower as the context fills, this branch much less.
-The text that comes out is the same.
+first.** [How it works](#how-it-works) is below.
 
-**Implemented kernels: NVIDIA** (RTX 20-series and newer). AMD cards could likely benefit from the same idea;
-others are working on that, see [Not the first](#not-the-first).
+**Implemented kernels: NVIDIA.** AMD cards could likely benefit from the same idea; others are working on
+that, see [Not the first](#not-the-first).
 
 ## The numbers
 
@@ -46,9 +44,6 @@ Same text out, byte for byte. It is 1.9x, not 2.0x.
 An earlier build of this branch measured x1.56 at 128K and x1.77 at 193K on the same card, and x1.25, x1.44,
 x1.65 and x1.81 at 64K, 128K, 193K and 249K on an RTX 5090.
 
-Without speculative decoding the default mode changes nothing (x1.00): llama.cpp then generates with a
-different kernel, which this branch leaves alone unless you ask. See [hiperf](#modes).
-
 ## Use it
 
 ```sh
@@ -64,23 +59,20 @@ The last line switches on speculative decoding with 2 draft tokens, which is how
 and which Qwen3.8 supports. Leave it out for a model that cannot draft. Without speculative decoding, generation
 in the default mode runs at upstream's speed, and [hiperf](#modes) is the switch that helps.
 
-That is all. No flag turns LANCE on. It is used whenever the KV cache is quantized and keys and values have
-the same type: `-ctk q4_0 -ctv q4_0` or `-ctk q8_0 -ctv q8_0`. Everything else is llama.cpp as you know it;
-see the [llama.cpp README](../../README.md) for models, options and the other tools.
+That is all. No flag turns LANCE on. Everything else is llama.cpp as you know it; see the
+[llama.cpp README](../../README.md) for models, options and the other tools.
 
-With Docker: [DOCKER.md](DOCKER.md). The compose file was checked for syntax only; the image has not been
-built by us yet.
+With Docker: [DOCKER.md](DOCKER.md). We built the image and ran it once, on an RTX 8000; what that covered
+and what it did not is written there.
 
 ### Is it for you
 
 Yes, if all of these hold:
 
 - an NVIDIA card, RTX 20-series (Turing) or newer
-- a quantized KV cache, keys and values of the same type (q4_0 or q8_0)
+- a quantized KV cache, keys and values of the same type: `-ctk q4_0 -ctv q4_0` or `-ctk q8_0 -ctv q8_0`
 - a model whose attention head size is 64, 128 or 256 (llama.cpp prints it when the model loads)
 - long contexts, where reading the cache is what you are waiting for
-
-No, if you use an f16 KV cache (there is nothing to skip), or an AMD card.
 
 ### Modes
 
@@ -102,7 +94,7 @@ All switches:
 |---|---|---|
 | `GGML_CUDA_FA_Q8_MMA`, `GGML_CUDA_FA_Q4_MMA` | on | `=0` turns the direct read off for that cache type; you then run upstream's code |
 | `GGML_CUDA_FA_MMA_REROUTE_VEC` | off | `=1` is hiperf |
-| `GGML_CUDA_FA_Q8_MMA_MAX_QUERIES`, `GGML_CUDA_FA_Q4_MMA_MAX_QUERIES` | unset | raise or lower the batch-size limit of the direct read; see [The honest part](#the-honest-part) |
+| `GGML_CUDA_FA_Q8_MMA_MAX_QUERIES`, `GGML_CUDA_FA_Q4_MMA_MAX_QUERIES` | unset | raise or lower the batch-size limit of the direct read; see [Limits](#limits) |
 | `GGML_CUDA_FA_MMA_KV_STAGING` | on | `=0` turns off loading ahead on RTX 30-series and newer (head size 256) |
 | `GGML_CUDA_FA_MMA_KV_PREFETCH` | on | `=0` turns off the cache hint on RTX 20-series (q8_0, head size 256, up to 4 tokens per batch) |
 
@@ -133,7 +125,10 @@ The low-level detail is in two places:
 
 ## What we tested
 
-On the final code of this branch, against upstream llama.cpp at the commit it is built on:
+Three cards: an RTX 4090 and an RTX 8000 on the final code, and an RTX 5090 on the build before the last
+changes to the limits. Always against upstream llama.cpp at the commit this branch is built on.
+
+On the final code:
 
 - **llama.cpp's own attention tests**: 4,660 of 4,660 pass in every mode, on an RTX 4090 and an RTX 8000.
 - **Every batch size from 1 to 128**, at head sizes 64, 128 and 256, for q4_0 and q8_0, on the RTX 4090: the
@@ -143,11 +138,12 @@ On the final code of this branch, against upstream llama.cpp at the commit it is
   MBPP+ with q4_0, 378 of 378.
 - **Generation at depth**: the table at the top, text identical.
 
-On earlier builds also: an RTX 5090, and a needle-in-a-haystack retrieval test at depth (75 of 75).
+On the RTX 5090, with the earlier build: the attention tests (4,660 of 4,660 in every mode), the speed
+figures quoted under [The numbers](#the-numbers), and a needle-in-a-haystack retrieval test at depth (75 of 75).
 
 We own the RTX 8000s and one RTX 4090; the other cards were rented.
 
-## The honest part
+## Limits
 
 - **"Identical output" is something we measured, card by card. It does not follow from the code.** llama.cpp
   splits the cache rows across the GPU differently depending on which compiled kernel runs and how many copies
