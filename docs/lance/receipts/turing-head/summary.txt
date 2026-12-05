@@ -1,0 +1,45 @@
+Quadro RTX 8000 (Turing, compute capability 7.5), head = 264f7f0bc, prev = b20214aea, control = 0df40737.
+FLASH_ATTN_EXT (test-backend-ops test -o FLASH_ATTN_EXT -b CUDA0):
+  control      control  env={} rc=0 4634/4634 tests passed 2/2 backends passed FAIL lines=0
+  default      head     env={} rc=0 4660/4660 tests passed 2/2 backends passed FAIL lines=0
+  reroute_vec  head     env={'GGML_CUDA_FA_MMA_REROUTE_VEC': '1'} rc=0 4660/4660 tests passed 2/2 backends passed FAIL lines=0
+  direct_off   head     env={'GGML_CUDA_FA_Q8_MMA': '0', 'GGML_CUDA_FA_Q4_MMA': '0'} rc=0 4660/4660 tests passed 2/2 backends passed FAIL lines=0
+  prefetch0    head     env={'GGML_CUDA_FA_MMA_KV_PREFETCH': '0'} rc=0 4660/4660 tests passed 2/2 backends passed FAIL lines=0
+Single ops (one process per run, 2 passes, arm order control/head/prev then prev/head/control), median time per op:
+  runs ok=192 failed=0 shapes complete=32
+  head output bit-identical to control: 32 of 32 shapes (both passes)
+  head output bit-identical to prev: 32 of 32 shapes; same kernels launched as prev: 32 of 32
+  time head/prev over all shape-passes: min 0.994 max 1.033
+  time head/control (mean of two passes), kernels head | control:
+    head 256 q8_0 rows   8192 queries  1: 0.985 (0.973, 0.997) vec | vec
+    head 256 q8_0 rows   8192 queries  4: 0.447 (0.442, 0.453) mma[4x8 K/V=q8_0,p] | convert+mma[4x8 K/V=f16]
+    head 256 q8_0 rows   8192 queries 16: 0.886 (0.878, 0.893) mma[4x8 K/V=q8_0] | convert+mma[4x8 K/V=f16]
+    head 256 q8_0 rows   8192 queries 32: 1.072 (1.067, 1.077) mma[4x8 K/V=q8_0] | convert+mma[4x8 K/V=f16]
+    head 256 q8_0 rows 131072 queries  1: 1.000 (1.004, 0.997) vec | vec
+    head 256 q8_0 rows 131072 queries  4: 0.349 (0.344, 0.355) mma[4x8 K/V=q8_0,p] | convert+mma[4x8 K/V=f16]
+    head 256 q8_0 rows 131072 queries 16: 0.893 (0.889, 0.897) mma[4x8 K/V=q8_0] | convert+mma[4x8 K/V=f16]
+    head 256 q8_0 rows 131072 queries 32: 1.103 (1.098, 1.109) mma[4x8 K/V=q8_0] | convert+mma[4x8 K/V=f16]
+    head 256 q4_0 rows   8192 queries  1: 0.998 (1.002, 0.993) vec | vec
+    head 256 q4_0 rows   8192 queries  4: 0.548 (0.546, 0.549) mma[4x8 K/V=q4_0] | convert+mma[4x8 K/V=f16]
+    head 256 q4_0 rows   8192 queries 16: 0.999 (1.000, 0.999) convert+mma[4x8 K/V=f16] | convert+mma[4x8 K/V=f16]
+    head 256 q4_0 rows   8192 queries 32: 1.000 (0.999, 1.000) convert+mma[4x8 K/V=f16] | convert+mma[4x8 K/V=f16]
+    head 256 q4_0 rows 131072 queries  1: 1.005 (1.009, 1.001) vec | vec
+    head 256 q4_0 rows 131072 queries  4: 0.491 (0.491, 0.491) mma[4x8 K/V=q4_0] | convert+mma[4x8 K/V=f16]
+    head 256 q4_0 rows 131072 queries 16: 1.000 (1.000, 1.000) convert+mma[4x8 K/V=f16] | convert+mma[4x8 K/V=f16]
+    head 256 q4_0 rows 131072 queries 32: 1.000 (1.000, 1.000) convert+mma[4x8 K/V=f16] | convert+mma[4x8 K/V=f16]
+    head 128 q8_0 rows   8192 queries  1: 1.003 (1.006, 1.000) vec | vec
+    head 128 q8_0 rows   8192 queries  4: 0.331 (0.334, 0.328) mma[4x4 K/V=q8_0] | convert+mma[4x4 K/V=f16]
+    head 128 q8_0 rows   8192 queries 16: 0.558 (0.555, 0.560) mma[8x4 K/V=q8_0] | convert+mma[8x4 K/V=f16]
+    head 128 q8_0 rows   8192 queries 32: 0.740 (0.738, 0.743) mma[8x4 K/V=q8_0] | convert+mma[8x4 K/V=f16]
+    head 128 q8_0 rows 131072 queries  1: 1.000 (0.999, 1.000) vec | vec
+    head 128 q8_0 rows 131072 queries  4: 0.234 (0.233, 0.234) mma[4x4 K/V=q8_0] | convert+mma[4x4 K/V=f16]
+    head 128 q8_0 rows 131072 queries 16: 0.526 (0.521, 0.531) mma[8x4 K/V=q8_0] | convert+mma[8x4 K/V=f16]
+    head 128 q8_0 rows 131072 queries 32: 0.753 (0.753, 0.753) mma[8x4 K/V=q8_0] | convert+mma[8x4 K/V=f16]
+    head 128 q4_0 rows   8192 queries  1: 1.008 (1.018, 0.998) vec | vec
+    head 128 q4_0 rows   8192 queries  4: 0.344 (0.343, 0.345) mma[4x4 K/V=q4_0] | convert+mma[4x4 K/V=f16]
+    head 128 q4_0 rows   8192 queries 16: 1.001 (0.995, 1.008) convert+mma[8x4 K/V=f16] | convert+mma[8x4 K/V=f16]
+    head 128 q4_0 rows   8192 queries 32: 1.001 (1.001, 1.001) convert+mma[8x4 K/V=f16] | convert+mma[8x4 K/V=f16]
+    head 128 q4_0 rows 131072 queries  1: 1.000 (0.997, 1.004) vec | vec
+    head 128 q4_0 rows 131072 queries  4: 0.247 (0.247, 0.247) mma[4x4 K/V=q4_0] | convert+mma[4x4 K/V=f16]
+    head 128 q4_0 rows 131072 queries 16: 1.001 (1.000, 1.002) convert+mma[8x4 K/V=f16] | convert+mma[8x4 K/V=f16]
+    head 128 q4_0 rows 131072 queries 32: 0.999 (1.001, 0.998) convert+mma[8x4 K/V=f16] | convert+mma[8x4 K/V=f16]

@@ -1,0 +1,172 @@
+{
+ "p2-nospec/control.launch": [
+  "dequantize_block_q4_0<__half>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_combine_results<256>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, f16, f16>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 8, 8, false, false, false, f16, f16>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_vec<256, 1, q4_0, q4_0, false, false, false>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_vec<256, 2, q4_0, q4_0, false, false, false>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_general<256, 8, 8>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 8, 8>  [build-control/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "p2-nospec/ours_def.launch": [
+  "dequantize_block_q4_0<__half>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_combine_results<256>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, true, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 8, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_vec<256, 1, q4_0, q4_0, false, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_vec<256, 2, q4_0, q4_0, false, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_general<256, 8, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 8, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "p2-nospec/ours_rr.launch": [
+  "dequantize_block_q4_0<__half>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 1, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 1, 8, false, false, false, q4_0, q4_0, true, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 2, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, true, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 8, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_general<256, 8, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 1, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 2, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 8, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "p2-nospec/theirs.launch": [
+  "flash_attn_ext_f16<256, 256, 1, 8, false, false, false, f16, f16, 2, 2>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 2, 8, false, false, false, f16, f16, 2, 2>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, f16, f16, 2, 2>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 8, 8, false, false, false, f16, f16, 2, 2>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_general<256, 8, 8>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 1, 8>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 2, 8>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 8, 8>  [build-theirs/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "p2/control.launch": [
+  "dequantize_block_q4_0<__half>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_combine_results<256>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 1, 8, false, false, false, f16, f16>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 2, 8, false, false, false, f16, f16>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, f16, f16>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 8, 8, false, false, false, f16, f16>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_vec<256, 1, q4_0, q4_0, false, false, false>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_vec<256, 2, q4_0, q4_0, false, false, false>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_general<256, 8, 8>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 1, 8>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 2, 8>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 8, 8>  [build-control/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "p2/ours_def.launch": [
+  "dequantize_block_q4_0<__half>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_combine_results<256>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 1, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 2, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, true, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 8, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_vec<256, 1, q4_0, q4_0, false, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_vec<256, 2, q4_0, q4_0, false, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_general<256, 8, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 1, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 2, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 8, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "p2/ours_rr.launch": [
+  "dequantize_block_q4_0<__half>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 1, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 1, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 2, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 2, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 2, 8, false, false, false, q4_0, q4_0, true, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, true, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 8, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_general<256, 8, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 1, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 2, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 8, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "p2/ours_rr_q4r.launch": [
+  "dequantize_block_q4_0<__half>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 1, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 1, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 2, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 2, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 2, 8, false, false, false, q4_0, q4_0, true, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, true, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 8, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 8, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 8, 8, false, false, false, q4_0, q4_0, true, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_general<256, 8, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 1, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 2, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 8, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "p2/theirs.launch": [
+  "flash_attn_ext_f16<256, 256, 1, 8, false, false, false, f16, f16, 0, 0>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 1, 8, false, false, false, f16, f16, 2, 2>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 2, 8, false, false, false, f16, f16, 0, 0>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 2, 8, false, false, false, f16, f16, 2, 2>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, f16, f16, 0, 0>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, f16, f16, 2, 2>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 8, 8, false, false, false, f16, f16, 0, 0>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 8, 8, false, false, false, f16, f16, 2, 2>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_general<256, 8, 8>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 1, 8>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 2, 8>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-theirs/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 8, 8>  [build-theirs/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "q/ctl_f16_b1.launch": [
+  "flash_attn_ext_f16<256, 256, 1, 8, false, false, false, f16, f16>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 1, 8>  [build-control/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "q/ctl_f16_b4.launch": [
+  "flash_attn_ext_f16<256, 256, 2, 8, false, false, false, f16, f16>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, f16, f16>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 2, 8>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-control/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "q/ctl_q4_b1.launch": [
+  "flash_attn_combine_results<256>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_vec<256, 1, q4_0, q4_0, false, false, false>  [build-control/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "q/ctl_q4_b4.launch": [
+  "dequantize_block_q4_0<__half>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, f16, f16>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_vec<256, 2, q4_0, q4_0, false, false, false>  [build-control/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-control/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "q/ours_def_q4_b1.launch": [
+  "flash_attn_combine_results<256>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_vec<256, 1, q4_0, q4_0, false, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "q/ours_def_q4_b4.launch": [
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_vec<256, 2, q4_0, q4_0, false, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "q/ours_rr_q4_b1.launch": [
+  "flash_attn_ext_f16<256, 256, 1, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 1, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]"
+ ],
+ "q/ours_rr_q4_b4.launch": [
+  "flash_attn_ext_f16<256, 256, 2, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 2, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]",
+  "flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]"
+ ]
+}

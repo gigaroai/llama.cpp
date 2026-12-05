@@ -1,0 +1,13 @@
+{
+ "server_error": "RuntimeError('llama-server exited rc=1 during load')",
+ "log_lines_memory": [
+  "0.00.634.211 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 999, abort",
+  "0.03.597.699 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 598.50 MiB on device 0: cudaMalloc failed: out of memory",
+  "0.03.597.717 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 627572736",
+  "0.03.610.889 E llama_init_from_model: failed to initialize the context: failed to allocate buffer for rs cache",
+  "0.03.610.901 E cmn  common_init_: failed to create context with model 'models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d'",
+  "0.03.610.912 E cmn  common_init_: failed to create context with model 'models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d'",
+  "0.03.610.920 E srv    load_model: failed to create_context with model 'models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d'",
+  "0.03.617.521 E srv  server_run_i: exiting due to model loading error"
+ ]
+}

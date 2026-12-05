@@ -1,0 +1,121 @@
+pass	head	kv_heads	gqa	type	kv_rows	queries	causal_mask	ours_def_median_us	ours_def_min_us	ours_def_sha12	ours_def_kernels	ours_def_rc	ours_def_repeat_identical	ctl_median_us	ctl_min_us	ctl_sha12	ctl_kernels	ctl_rc	ctl_repeat_identical	ours_def==ctl
+1	256	4	6	q4_0	8192	16	0	47.2	46.5	5d90300ae0a3	MMA[8x8 K/V=q4_0 DIRECT]	0	1	72.5	71.0	5d90300ae0a3	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	8192	32	0	68.1	66.7	ecc36e7ad0b0	MMA[8x8 K/V=q4_0 DIRECT]	0	1	89.0	87.8	ecc36e7ad0b0	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	8192	48	0	91.0	89.5	a2bb76da3d87	MMA[8x8 K/V=q4_0 DIRECT]	0	1	105.7	104.1	a2bb76da3d87	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	8192	56	0	102.7	100.8	d3cef67aecc0	MMA[8x8 K/V=q4_0 DIRECT]	0	1	114.4	113.2	d3cef67aecc0	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	8192	64	0	118.5	117.0	e95636028fa7	MMA[8x8 K/V=q4_0 DIRECT]	0	1	126.2	125.0	e95636028fa7	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	8192	72	0	129.9	128.3	569a9778e38d	MMA[8x8 K/V=q4_0 DIRECT]	0	1	134.3	133.0	569a9778e38d	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	8192	80	0	142.1	140.4	f9cc2c345d8e	MMA[8x8 K/V=q4_0 DIRECT]	0	1	144.0	142.3	f9cc2c345d8e	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	8192	96	0	161.1	159.0	47e539b4c087	MMA[8x8 K/V=q4_0 DIRECT]	0	1	158.8	156.7	47e539b4c087	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	8192	104	0	195.2	193.4	0e1ec5e1e94f	MMA[8x8 K/V=q4_0 DIRECT]	0	1	187.9	185.7	67f059025eb0	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	DIFFERENT
+1	256	4	6	q4_0	8192	128	0	222.1	220.1	144410c300c7	MMA[8x8 K/V=q4_0 DIRECT]	0	1	199.7	197.7	144410c300c7	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	32768	16	0	114.4	112.6	d78b967bd1aa	MMA[8x8 K/V=q4_0 DIRECT]	0	1	229.9	228.0	d78b967bd1aa	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	32768	32	0	208.1	204.7	bd0bc2807dc8	MMA[8x8 K/V=q4_0 DIRECT]	0	1	297.2	295.4	bd0bc2807dc8	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	32768	48	0	307.3	303.1	e04b1baa4dca	MMA[8x8 K/V=q4_0 DIRECT]	0	1	368.1	365.9	e04b1baa4dca	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	32768	56	0	354.9	350.7	3a3d8c1fefb7	MMA[8x8 K/V=q4_0 DIRECT]	0	1	403.0	400.7	3a3d8c1fefb7	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	32768	64	0	421.0	417.3	fc7432800e77	MMA[8x8 K/V=q4_0 DIRECT]	0	1	449.7	447.6	fc7432800e77	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	32768	72	0	463.6	459.9	357870bc9119	MMA[8x8 K/V=q4_0 DIRECT]	0	1	482.9	480.0	357870bc9119	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	32768	80	0	516.9	513.1	09c0e46b55fa	MMA[8x8 K/V=q4_0 DIRECT]	0	1	523.2	520.3	09c0e46b55fa	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	32768	96	0	593.3	587.1	0bc77699aeca	MMA[8x8 K/V=q4_0 DIRECT]	0	1	582.2	576.5	0bc77699aeca	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	32768	104	0	650.2	645.5	a232d525cd03	MMA[8x8 K/V=q4_0 DIRECT]	0	1	640.6	636.7	afbb25180ad8	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	DIFFERENT
+1	256	4	6	q4_0	32768	128	0	816.7	811.9	41036d27af69	MMA[8x8 K/V=q4_0 DIRECT]	0	1	752.9	745.2	41036d27af69	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	131072	16	0	413.1	407.2	c6d7e303ef81	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	868.7	866.3	c6d7e303ef81	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	131072	32	0	802.1	794.2	373ab0ade6ef	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	1114.8	1108.9	373ab0ade6ef	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	131072	48	0	1190.1	1178.1	67f3e139b837	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	1401.8	1392.8	67f3e139b837	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	131072	56	0	1391.8	1379.8	953c0cb784e9	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	1544.5	1538.0	953c0cb784e9	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	131072	64	0	1643.4	1630.2	bc2d87bc4087	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	1738.5	1724.7	bc2d87bc4087	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	131072	72	0	1870.5	1860.0	4c49b85c6911	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	1879.0	1868.0	4c49b85c6911	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	131072	80	0	2033.3	2016.0	c102d9174cb2	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	2038.4	2026.0	c102d9174cb2	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	131072	96	0	2348.8	2330.7	4df64c1d27f5	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	2295.7	2265.1	4df64c1d27f5	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	131072	104	0	2611.5	2565.0	dfc2b6103c40	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	2437.1	2421.3	afba5383918c	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	DIFFERENT
+1	256	4	6	q4_0	131072	128	0	3323.8	3293.3	6ca991d493bc	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	2972.5	2929.1	6ca991d493bc	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q8_0	8192	16	0	46.1	44.6	16d6dd19a218	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	52.0	50.8	16d6dd19a218	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	8192	32	0	65.9	64.5	e17bf656efc9	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	70.2	68.8	e17bf656efc9	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	8192	48	0	89.6	87.9	94c05fe45952	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	88.3	86.6	94c05fe45952	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	8192	56	0	99.6	98.1	2bfbf8c08de3	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	97.9	96.9	2bfbf8c08de3	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	8192	64	0	123.9	117.4	215d503ae6a5	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	108.3	106.9	215d503ae6a5	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	8192	72	0	125.2	124.1	4f80915946b4	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	117.3	116.1	4f80915946b4	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	8192	80	0	137.7	136.4	8fb55af3181e	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	127.6	126.1	8fb55af3181e	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	8192	96	0	157.5	156.5	e51127e7c432	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	144.4	142.9	e51127e7c432	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	8192	104	0	186.9	185.4	8f489eacccd0	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	168.6	166.9	7396f20c3822	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	DIFFERENT
+1	256	4	6	q8_0	8192	128	0	216.3	214.6	6c9dfb124801	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	184.6	183.5	6c9dfb124801	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	32768	16	0	113.1	111.4	9f6cd15dc5a2	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	226.9	224.3	9f6cd15dc5a2	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	32768	32	0	204.9	203.2	c2dec380eca5	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	285.9	283.2	c2dec380eca5	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	32768	48	0	308.1	298.1	00856d96c39b	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	357.4	354.2	00856d96c39b	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	32768	56	0	345.7	343.4	335608445a01	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	393.6	391.0	335608445a01	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	32768	64	0	411.6	407.8	4cc3cc521dc3	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	440.6	438.1	4cc3cc521dc3	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	32768	72	0	452.7	449.8	7ab72023d7db	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	476.8	472.2	7ab72023d7db	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	32768	80	0	506.4	504.2	e0c9e7ea4b0f	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	517.1	512.8	e0c9e7ea4b0f	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	32768	96	0	588.9	583.4	508e19274ac0	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	578.9	574.6	508e19274ac0	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	32768	104	0	636.3	627.7	87152c88f2b2	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	631.3	626.7	91a5ccdc2fed	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	DIFFERENT
+1	256	4	6	q8_0	32768	128	0	802.4	793.3	46c1b5191eef	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	747.5	741.1	46c1b5191eef	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	131072	16	0	413.2	406.6	2d0f6aa695b9	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	906.9	895.7	2d0f6aa695b9	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	131072	32	0	798.2	786.7	0ac13b053390	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	1154.7	1145.7	0ac13b053390	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	131072	48	0	1184.5	1163.3	aa049b7ad9c6	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	1432.4	1425.5	aa049b7ad9c6	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	131072	56	0	1382.0	1366.5	5ce84d58de3d	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	1579.4	1570.7	5ce84d58de3d	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	131072	64	0	1617.1	1598.1	e6fe0e538836	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	1772.6	1763.9	e6fe0e538836	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	131072	72	0	1807.7	1788.3	8e718e5c118f	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	1910.0	1898.9	8e718e5c118f	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	131072	80	0	2002.0	1989.0	665eb1a8e750	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	2076.7	2063.2	665eb1a8e750	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	131072	96	0	2333.8	2313.2	e4316f45b00d	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	2333.3	2304.0	e4316f45b00d	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	131072	104	0	2685.7	2644.5	98be8c3c18af	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	2481.8	2451.8	86484cc4b5c0	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	DIFFERENT
+1	256	4	6	q8_0	131072	128	0	3190.1	3158.4	9cdee877ce10	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	3011.4	2982.7	9cdee877ce10	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q4_0	8192	16	0	46.7	45.1	5d90300ae0a3	MMA[8x8 K/V=q4_0 DIRECT]	0	1	72.6	71.8	5d90300ae0a3	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	8192	32	0	68.1	66.9	ecc36e7ad0b0	MMA[8x8 K/V=q4_0 DIRECT]	0	1	90.9	89.1	ecc36e7ad0b0	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	8192	48	0	90.8	88.9	a2bb76da3d87	MMA[8x8 K/V=q4_0 DIRECT]	0	1	105.4	104.6	a2bb76da3d87	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	8192	56	0	102.7	101.1	d3cef67aecc0	MMA[8x8 K/V=q4_0 DIRECT]	0	1	115.5	114.6	d3cef67aecc0	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	8192	64	0	118.6	117.3	e95636028fa7	MMA[8x8 K/V=q4_0 DIRECT]	0	1	125.7	124.1	e95636028fa7	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	8192	72	0	129.8	127.8	569a9778e38d	MMA[8x8 K/V=q4_0 DIRECT]	0	1	134.2	132.3	569a9778e38d	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	8192	80	0	142.1	140.3	f9cc2c345d8e	MMA[8x8 K/V=q4_0 DIRECT]	0	1	143.2	141.9	f9cc2c345d8e	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	8192	96	0	161.1	159.2	47e539b4c087	MMA[8x8 K/V=q4_0 DIRECT]	0	1	158.9	157.3	47e539b4c087	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	8192	104	0	195.0	192.3	0e1ec5e1e94f	MMA[8x8 K/V=q4_0 DIRECT]	0	1	187.2	185.8	67f059025eb0	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	DIFFERENT
+2	256	4	6	q4_0	8192	128	0	222.1	219.9	144410c300c7	MMA[8x8 K/V=q4_0 DIRECT]	0	1	199.8	197.7	144410c300c7	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	32768	16	0	114.6	112.8	d78b967bd1aa	MMA[8x8 K/V=q4_0 DIRECT]	0	1	229.4	227.0	d78b967bd1aa	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	32768	32	0	208.2	206.0	bd0bc2807dc8	MMA[8x8 K/V=q4_0 DIRECT]	0	1	296.6	294.5	bd0bc2807dc8	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	32768	48	0	306.9	302.6	e04b1baa4dca	MMA[8x8 K/V=q4_0 DIRECT]	0	1	367.4	365.3	e04b1baa4dca	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	32768	56	0	355.1	351.4	3a3d8c1fefb7	MMA[8x8 K/V=q4_0 DIRECT]	0	1	402.6	400.1	3a3d8c1fefb7	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	32768	64	0	420.7	418.0	fc7432800e77	MMA[8x8 K/V=q4_0 DIRECT]	0	1	448.9	446.4	fc7432800e77	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	32768	72	0	463.2	458.3	357870bc9119	MMA[8x8 K/V=q4_0 DIRECT]	0	1	482.8	479.6	357870bc9119	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	32768	80	0	516.8	512.6	09c0e46b55fa	MMA[8x8 K/V=q4_0 DIRECT]	0	1	522.7	520.3	09c0e46b55fa	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	32768	96	0	591.5	586.7	0bc77699aeca	MMA[8x8 K/V=q4_0 DIRECT]	0	1	582.0	578.0	0bc77699aeca	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	32768	104	0	650.5	645.2	a232d525cd03	MMA[8x8 K/V=q4_0 DIRECT]	0	1	638.8	630.1	afbb25180ad8	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	DIFFERENT
+2	256	4	6	q4_0	32768	128	0	816.1	811.5	41036d27af69	MMA[8x8 K/V=q4_0 DIRECT]	0	1	752.2	744.1	41036d27af69	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	131072	16	0	412.1	408.1	c6d7e303ef81	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	866.8	863.6	c6d7e303ef81	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	131072	32	0	801.3	790.4	373ab0ade6ef	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	1112.6	1108.7	373ab0ade6ef	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	131072	48	0	1188.7	1176.6	67f3e139b837	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	1400.0	1392.5	67f3e139b837	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	131072	56	0	1391.9	1377.0	953c0cb784e9	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	1551.5	1530.8	953c0cb784e9	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	131072	64	0	1642.9	1631.3	bc2d87bc4087	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	1734.3	1727.7	bc2d87bc4087	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	131072	72	0	1865.4	1857.7	4c49b85c6911	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	1878.6	1863.5	4c49b85c6911	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	131072	80	0	2028.9	2018.7	c102d9174cb2	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	2038.9	2020.2	c102d9174cb2	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	131072	96	0	2348.4	2322.7	4df64c1d27f5	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	2288.3	2258.3	4df64c1d27f5	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q4_0	131072	104	0	2605.6	2562.6	dfc2b6103c40	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	2432.7	2406.1	afba5383918c	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	DIFFERENT
+2	256	4	6	q4_0	131072	128	0	3314.6	3300.2	6ca991d493bc	MMA[8x8 K/V=q4_0 DIRECT staged]	0	1	2960.8	2927.8	6ca991d493bc	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+2	256	4	6	q8_0	8192	16	0	44.6	43.0	16d6dd19a218	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	51.4	50.0	16d6dd19a218	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	8192	32	0	65.7	64.2	e17bf656efc9	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	69.6	68.5	e17bf656efc9	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	8192	48	0	87.5	86.3	94c05fe45952	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	87.8	85.7	94c05fe45952	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	8192	56	0	98.8	97.5	2bfbf8c08de3	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	96.6	94.4	2bfbf8c08de3	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	8192	64	0	114.9	113.5	215d503ae6a5	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	107.6	105.7	215d503ae6a5	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	8192	72	0	124.4	122.9	4f80915946b4	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	116.5	114.9	4f80915946b4	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	8192	80	0	137.0	135.4	8fb55af3181e	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	124.8	123.3	8fb55af3181e	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	8192	96	0	156.4	155.1	e51127e7c432	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	141.8	140.1	e51127e7c432	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	8192	104	0	186.0	183.9	8f489eacccd0	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	166.9	164.8	7396f20c3822	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	DIFFERENT
+2	256	4	6	q8_0	8192	128	0	215.3	213.4	6c9dfb124801	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	182.2	179.3	6c9dfb124801	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	32768	16	0	112.5	110.9	9f6cd15dc5a2	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	226.8	224.5	9f6cd15dc5a2	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	32768	32	0	203.5	201.9	c2dec380eca5	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	285.6	283.1	c2dec380eca5	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	32768	48	0	297.1	295.1	00856d96c39b	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	356.5	352.9	00856d96c39b	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	32768	56	0	342.9	340.2	335608445a01	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	392.6	389.8	335608445a01	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	32768	64	0	409.4	405.8	4cc3cc521dc3	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	438.1	435.4	4cc3cc521dc3	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	32768	72	0	456.4	448.2	7ab72023d7db	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	472.9	469.5	7ab72023d7db	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	32768	80	0	503.7	500.3	e0c9e7ea4b0f	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	512.9	509.2	e0c9e7ea4b0f	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	32768	96	0	584.9	580.2	508e19274ac0	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	572.4	568.8	508e19274ac0	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	32768	104	0	629.2	623.2	87152c88f2b2	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	628.7	622.6	91a5ccdc2fed	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	DIFFERENT
+2	256	4	6	q8_0	32768	128	0	796.6	788.4	46c1b5191eef	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	748.2	735.0	46c1b5191eef	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	131072	16	0	410.7	405.6	2d0f6aa695b9	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	906.3	897.9	2d0f6aa695b9	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	131072	32	0	794.3	779.8	0ac13b053390	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	1150.4	1141.6	0ac13b053390	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	131072	48	0	1174.0	1161.1	aa049b7ad9c6	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	1427.8	1420.3	aa049b7ad9c6	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	131072	56	0	1373.9	1359.4	5ce84d58de3d	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	1575.3	1563.6	5ce84d58de3d	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	131072	64	0	1610.4	1593.9	e6fe0e538836	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	1766.0	1757.0	e6fe0e538836	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	131072	72	0	1797.1	1776.6	8e718e5c118f	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	1905.4	1886.3	8e718e5c118f	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	131072	80	0	1995.9	1973.9	665eb1a8e750	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	2070.5	2051.2	665eb1a8e750	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	131072	96	0	2324.3	2295.3	e4316f45b00d	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	2305.7	2285.3	e4316f45b00d	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+2	256	4	6	q8_0	131072	104	0	2682.9	2618.5	98be8c3c18af	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	2464.6	2429.8	86484cc4b5c0	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	DIFFERENT
+2	256	4	6	q8_0	131072	128	0	3186.6	3155.1	9cdee877ce10	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	3010.4	2973.5	9cdee877ce10	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical

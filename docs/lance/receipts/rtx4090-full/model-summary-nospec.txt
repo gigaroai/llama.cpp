@@ -1,0 +1,74 @@
+ADD-ON, not the headline configuration: the same server flags WITHOUT --spec-type draft-mtp --spec-draft-n-max 2 (plain single-token decode).
+pod-full phase 2: whole model at depth, one RTX 4090. generation t/s = timings.predicted_per_second of llama-server, 400-token requests,
+two requests per (arm, depth) in the same server process; the second reuses the slot's prompt cache (cache_n column in the TSV).
+arm control: tree control env {} ctx 262144 server_rc 0 depths [8, 31] errors none
+    build-control/bin/llama-server --model model.gguf --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --fit off
+arm ours_def: tree ours env {} ctx 262144 server_rc 0 depths [8, 31] errors none
+    build-ours/bin/llama-server --model model.gguf --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --fit off
+arm ours_rr: tree ours env {"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} ctx 262144 server_rc 0 depths [8, 31] errors none
+   GGML_CUDA_FA_MMA_REROUTE_VEC=1 build-ours/bin/llama-server --model model.gguf --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --fit off
+arm theirs: tree theirs env {} ctx 262144 server_rc 0 depths [8, 31] errors none
+    build-theirs/bin/llama-server --model model.gguf --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --fit off
+
+depth(prompt tokens) x arm: generation t/s rep1 / rep2 (speed-up of the mean over CONTROL) | prefill t/s | peak VRAM MiB decode | MTP acceptance rep1
+    64211 tok control      41.06 / 41.03 t/s (x1.000) | prefill 2446.3 t/s | 21710 MiB | acc None | out==control True | rep1==rep2 True
+    64211 tok ours_def     40.96 / 40.96 t/s (x0.998) | prefill 2437.4 t/s | 21710 MiB | acc None | out==control True | rep1==rep2 True
+    64211 tok ours_rr      45.18 / 45.26 t/s (x1.102) | prefill 2436.5 t/s | 21710 MiB | acc None | out==control False | rep1==rep2 True
+    64211 tok theirs       45.17 / 45.19 t/s (x1.101) | prefill 2383.7 t/s | 20728 MiB | acc None | out==control False | rep1==rep2 True
+   248805 tok control      27.00 / 27.02 t/s (x1.000) | prefill 1422.2 t/s | 21710 MiB | acc None | out==control True | rep1==rep2 True
+   248805 tok ours_def     27.04 / 27.01 t/s (x1.001) | prefill 1422.6 t/s | 21710 MiB | acc None | out==control True | rep1==rep2 True
+   248805 tok ours_rr      38.19 / 38.16 t/s (x1.413) | prefill 1423.5 t/s | 21710 MiB | acc None | out==control False | rep1==rep2 True
+   248805 tok theirs       35.96 / 36.05 t/s (x1.333) | prefill 1351.7 t/s | 20728 MiB | acc None | out==control True | rep1==rep2 True
+
+LARGEST measured generation speed-up over CONTROL: x1.413, arm ours_rr at 248805 prompt tokens ([38.19, 38.16] vs control [27.0, 27.02] t/s)
+   ours_def speed-up by depth: 64211 tok x0.998, 248805 tok x1.001
+   ours_rr speed-up by depth: 64211 tok x1.102, 248805 tok x1.413
+   theirs speed-up by depth: 64211 tok x1.101, 248805 tok x1.333
+launch log control: present, 68 distinct kernel entry points (resolved names in p2/kernels.json if made on the pod)
+launch log ours_def: present, 69 distinct kernel entry points (resolved names in p2/kernels.json if made on the pod)
+launch log ours_rr: present, 71 distinct kernel entry points (resolved names in p2/kernels.json if made on the pod)
+launch log theirs: present, 68 distinct kernel entry points (resolved names in p2/kernels.json if made on the pod)
+kernels launched by the server over the whole arm (load, prefill, decode, MTP draft context), arm control:
+     dequantize_block_q4_0<__half>  [build-control/bin/libggml-cuda.so.1.1.1]
+     flash_attn_combine_results<256>  [build-control/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_f16<256, 256, 4, 8, false, false, false, f16, f16>  [build-control/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_f16<256, 256, 8, 8, false, false, false, f16, f16>  [build-control/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_vec<256, 1, q4_0, q4_0, false, false, false>  [build-control/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_vec<256, 2, q4_0, q4_0, false, false, false>  [build-control/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_general<256, 8, 8>  [build-control/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-control/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_uniform<256, 8, 8>  [build-control/bin/libggml-cuda.so.1.1.1]
+kernels launched by the server over the whole arm (load, prefill, decode, MTP draft context), arm ours_def:
+     dequantize_block_q4_0<__half>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_combine_results<256>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, true, false>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_f16<256, 256, 8, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_vec<256, 1, q4_0, q4_0, false, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_vec<256, 2, q4_0, q4_0, false, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_general<256, 8, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_uniform<256, 8, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]
+kernels launched by the server over the whole arm (load, prefill, decode, MTP draft context), arm ours_rr:
+     dequantize_block_q4_0<__half>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_f16<256, 256, 1, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_f16<256, 256, 1, 8, false, false, false, q4_0, q4_0, true, false>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_f16<256, 256, 2, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_f16<256, 256, 4, 8, false, false, false, q4_0, q4_0, true, false>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_f16<256, 256, 8, 8, false, false, false, f16, f16, false, false>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_general<256, 8, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_uniform<256, 1, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_uniform<256, 2, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_uniform<256, 8, 8>  [build-ours/bin/libggml-cuda.so.1.1.1]
+kernels launched by the server over the whole arm (load, prefill, decode, MTP draft context), arm theirs:
+     flash_attn_ext_f16<256, 256, 1, 8, false, false, false, f16, f16, 2, 2>  [build-theirs/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_f16<256, 256, 2, 8, false, false, false, f16, f16, 2, 2>  [build-theirs/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_f16<256, 256, 4, 8, false, false, false, f16, f16, 2, 2>  [build-theirs/bin/libggml-cuda.so.1.1.1]
+     flash_attn_ext_f16<256, 256, 8, 8, false, false, false, f16, f16, 2, 2>  [build-theirs/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_general<256, 8, 8>  [build-theirs/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_uniform<256, 1, 8>  [build-theirs/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_uniform<256, 2, 8>  [build-theirs/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_uniform<256, 4, 8>  [build-theirs/bin/libggml-cuda.so.1.1.1]
+     flash_attn_stream_k_fixup_uniform<256, 8, 8>  [build-theirs/bin/libggml-cuda.so.1.1.1]

@@ -1,0 +1,662 @@
+[
+ {
+  "type": "q4_0",
+  "kv": 8192,
+  "nb": 1,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 1, 1, char, char>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": false
+ },
+ {
+  "type": "q4_0",
+  "kv": 8192,
+  "nb": 1,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 1, 1, char, char>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": false
+ },
+ {
+  "type": "q4_0",
+  "kv": 8192,
+  "nb": 2,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 8192,
+  "nb": 2,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 8192,
+  "nb": 4,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 8192,
+  "nb": 4,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 8192,
+  "nb": 16,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 8192,
+  "nb": 16,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 8192,
+  "nb": 32,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 8192,
+  "nb": 32,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 32768,
+  "nb": 1,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 1, 1, char, char>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": false
+ },
+ {
+  "type": "q4_0",
+  "kv": 32768,
+  "nb": 1,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 1, 1, char, char>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": false
+ },
+ {
+  "type": "q4_0",
+  "kv": 32768,
+  "nb": 2,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 32768,
+  "nb": 2,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 32768,
+  "nb": 4,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 32768,
+  "nb": 4,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 65536,
+  "nb": 1,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 1, 1, char, char>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": false
+ },
+ {
+  "type": "q4_0",
+  "kv": 65536,
+  "nb": 1,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 1, 1, char, char>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": false
+ },
+ {
+  "type": "q4_0",
+  "kv": 65536,
+  "nb": 2,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 65536,
+  "nb": 2,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 65536,
+  "nb": 4,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 65536,
+  "nb": 4,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 8192,
+  "nb": 1,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 1, 1, char, char>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": false
+ },
+ {
+  "type": "q8_0",
+  "kv": 8192,
+  "nb": 1,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 1, 1, char, char>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": false
+ },
+ {
+  "type": "q8_0",
+  "kv": 8192,
+  "nb": 2,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 8192,
+  "nb": 2,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 8192,
+  "nb": 4,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 8192,
+  "nb": 4,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 8192,
+  "nb": 16,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 8192,
+  "nb": 16,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 8192,
+  "nb": 32,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 8192,
+  "nb": 32,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 32768,
+  "nb": 1,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 1, 1, char, char>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": false
+ },
+ {
+  "type": "q8_0",
+  "kv": 32768,
+  "nb": 1,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 1, 1, char, char>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": false
+ },
+ {
+  "type": "q8_0",
+  "kv": 32768,
+  "nb": 2,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 32768,
+  "nb": 2,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 32768,
+  "nb": 4,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 32768,
+  "nb": 4,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 65536,
+  "nb": 1,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 1, 1, char, char>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": false
+ },
+ {
+  "type": "q8_0",
+  "kv": 65536,
+  "nb": 1,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 1, 1, char, char>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": false
+ },
+ {
+  "type": "q8_0",
+  "kv": 65536,
+  "nb": 2,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 65536,
+  "nb": 2,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 65536,
+  "nb": 4,
+  "qscale": 1,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 65536,
+  "nb": 4,
+  "qscale": 16,
+  "rc": 0,
+  "libs": [
+   "build/bin/libggml-cuda.so.1"
+  ],
+  "launch": [
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "same_as_lance_OFF": true,
+  "same_as_lance_ON": true
+ }
+]

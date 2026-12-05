@@ -1,0 +1,37 @@
+{
+ "oldctl": {
+  "commit": "785322d17f2d51e5185cf996a1f4e46d87640841",
+  "tree": "32179bf50700517c3378aae9a84a806882bfd30f"
+ },
+ "oldours": {
+  "tree": "4051fda8220ce8ef4ac44c71c90797640e3a4975",
+  "expect_tree": "4051fda8220ce8ef4ac44c71c90797640e3a4975",
+  "patches": [
+   "01.diff 633563112a39d9be08602f90742bfa0344787fa70e42e73d3d45fc8d9b8f0082",
+   "02.diff 52e457659db754b61756b3acaf3193088e1e9b7507bbdb679543dde726142871",
+   "03.diff 532b364d725b25b98bf33a2153794fdfb7bdd006f61ccef83b195028dc469b10",
+   "04.diff 87c22f347e0ebd5b8c468175e1036835029b4269a6167d6c5c17fd1dc1b519e7",
+   "05.diff c18879c1a8e4a847d155cd33f5545c6131c12c5ad075aaa212bec9538ab79de4"
+  ]
+ },
+ "build": {
+  "oldctl": {
+   "configure_rc": 0,
+   "build_rc": 0,
+   "harness_rc": 0,
+   "harness_err": "",
+   "harness_src_sha256": "db275304eb7f17e86552f3da7b16f176db9a393ec9e44e84eac1b3026ff2cf10",
+   "wall_s": 495.1,
+   "error_lines": 0
+  },
+  "oldours": {
+   "configure_rc": 0,
+   "build_rc": 0,
+   "harness_rc": 0,
+   "harness_err": "",
+   "harness_src_sha256": "db275304eb7f17e86552f3da7b16f176db9a393ec9e44e84eac1b3026ff2cf10",
+   "wall_s": 560.8,
+   "error_lines": 0
+  }
+ }
+}

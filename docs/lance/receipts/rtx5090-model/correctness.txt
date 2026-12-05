@@ -1,0 +1,32 @@
+CORRECTNESS SUMMARY -- pod POD, RTX 5090, 2026-12-03 (details: quality.md, identity.tsv, kernels.md, evals.md)
+
+1. Source. CONTROL = ggml-org/llama.cpp 0df40737cdbfc607aab2f21a5b75eec6d36be656 (tree 37c1b496...). OURS = CONTROL + 10 patches exported 00:17:29Z from
+   lance/current-20261202-staging at head bab5e4facefa2507fa8c09fbc33c7fb6f038bb27; tree 08ee70b213ce316375082527e78385f623284813 verified ON THE POD
+   (git apply --index, write-tree, and again after the local commit). OURS compiled without any change. Both builds rc 0, 0 compiler warnings/errors
+   (the one "warning" line per tree is CMake's ui-assets notice). Build flags in commands.txt.
+
+2. FLASH_ATTN_EXT (test-backend-ops test -o FLASH_ATTN_EXT -b CUDA0), four arms run in parallel 00:39:41Z-00:45:52Z:
+     CONTROL                                   4634/4634 passed, 2/2 backends, rc 0, 0 FAIL lines
+     OURS default                              4660/4660 passed, 2/2 backends, rc 0, 0 FAIL lines
+     OURS warp (GGML_CUDA_FA_MMA_REROUTE_VEC=1) 4660/4660 passed, 2/2 backends, rc 0, 0 FAIL lines
+     OURS all-direct-off (Q8_MMA=0 Q4_MMA=0)   4660/4660 passed, 2/2 backends, rc 0, 0 FAIL lines
+   There are no FAIL lines to quote. 1414 "not supported" lines in every arm (other backend / unsupported cases, not passes).
+
+3. Is OURS default byte-identical to CONTROL? Checked items: 775. Identical: 773. (identity.tsv)
+   EXCEPTION (the only one): q8_0 KV, HumanEval+, tasks HumanEval/131 and HumanEval/155 -- OURS default produced different reply text than CONTROL
+   (131: different loop variable names; 155: three extra blank lines). Both versions pass base and plus tests; score 152/146 in every q8 arm.
+   OURS warp produced exactly the same text as OURS default on both tasks, so two separate OURS processes agree with each other and disagree with CONTROL.
+   What the logs show: both tasks had a prompt evaluation of <= 128 new tokens (108 and 103). With q8_0 K/V OURS runs such a batch through the MMA kernel
+   that reads q8_0 directly (limit 128 queries on this card), CONTROL converts K/V to f16 first. 40 of the 164 tasks had <= 128 new prompt tokens; 2 of those
+   40 differ; none of the 124 with larger prompts differ. Not isolated further (found after the pod was deleted); there is no CONTROL-vs-CONTROL repeat of
+   q8 HumanEval, the inference that this is deterministic rests on default == warp and on r1 == r2 in every decode cell.
+   Everything else identical: 10 decode cells x 2 repeats + 2 cells at 1000 tokens + 2 no-speculation cells (reply sha256 and draft counts), every printed
+   perplexity/KLD figure for q4_0 (-ub 4) and q8_0 (-ub 32) against two references each, 25/25 retrieval replies for q4_0 and for q8_0, 164/164 HumanEval+
+   and 378/378 MBPP+ replies for q4_0.
+   The direct path was exercised in those OURS runs (launch logger, kernels.md): q4_0 direct with 4 queries, q8_0 direct with 4 and 8-query tiles.
+   Identity of text / printed statistics is not identity of logits; no logit dump was compared.
+
+4. OURS warp vs CONTROL. Identical where no 1-2-query attention op decides the output: all MTP decode cells, q4_0/q8_0 perplexity at -ub 4/32, 25/25 q4_0
+   retrieval replies, 542/542 q4_0 code-eval replies. Different: (a) perplexity at -ub 2 (the only batch size where every op is rerouted): q4_0 PPL 6.1709
+   vs 6.1642, top-1 vs f16 97.302% vs 97.326%; q8_0 PPL 6.1591 vs 6.1548, top-1 98.954% vs 98.901%; (b) decode without speculative decoding: reply sha256
+   differs at 64K and 249K; (c) the same two q8_0 HumanEval tasks as OURS default.

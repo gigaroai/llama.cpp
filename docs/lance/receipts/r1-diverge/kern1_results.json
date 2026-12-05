@@ -1,0 +1,650 @@
+[
+ {
+  "type": "q8_0",
+  "kv": 8192,
+  "nb": 1,
+  "qscale": 1,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, block_q8_0, block_q8_0>"
+   ],
+   "cuda_vs_exact": 4.427459e-07,
+   "cuda_vs_cpuq": 1.984471e-06,
+   "cpuq_vs_exact": 1.567844e-06,
+   "sha": "a4abeba8fc29b7d04b099a11c118a2d3a68ddec2650494cb538af0c2b7b6bbb8"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 4.427459e-07,
+   "cuda_vs_cpuq": 1.984471e-06,
+   "cpuq_vs_exact": 1.567844e-06,
+   "sha": "a4abeba8fc29b7d04b099a11c118a2d3a68ddec2650494cb538af0c2b7b6bbb8"
+  },
+  "identical": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 8192,
+  "nb": 1,
+  "qscale": 16,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, block_q8_0, block_q8_0>"
+   ],
+   "cuda_vs_exact": 6.552832e-07,
+   "cuda_vs_cpuq": 9.843623e-05,
+   "cpuq_vs_exact": 9.690264e-05,
+   "sha": "3cb80f84413dbdc63f509ecf376273c38050ab6d98dd3c7c0490e35452ec6467"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 6.552832e-07,
+   "cuda_vs_cpuq": 9.843623e-05,
+   "cpuq_vs_exact": 9.690264e-05,
+   "sha": "3cb80f84413dbdc63f509ecf376273c38050ab6d98dd3c7c0490e35452ec6467"
+  },
+  "identical": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 8192,
+  "nb": 2,
+  "qscale": 1,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, block_q8_0, block_q8_0>"
+   ],
+   "cuda_vs_exact": 7.661966e-07,
+   "cuda_vs_cpuq": 2.384818e-06,
+   "cpuq_vs_exact": 1.617513e-06,
+   "sha": "72d2406a4eb033fcd5bba74bbcbc412840bc6bf1bb3c2e0ea11c1443299ef190"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 7.661966e-07,
+   "cuda_vs_cpuq": 2.384818e-06,
+   "cpuq_vs_exact": 1.617513e-06,
+   "sha": "72d2406a4eb033fcd5bba74bbcbc412840bc6bf1bb3c2e0ea11c1443299ef190"
+  },
+  "identical": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 8192,
+  "nb": 2,
+  "qscale": 16,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, block_q8_0, block_q8_0>"
+   ],
+   "cuda_vs_exact": 6.173494e-07,
+   "cuda_vs_cpuq": 0.0001032399,
+   "cpuq_vs_exact": 0.0001027464,
+   "sha": "7c48631c82a995bcd6a0bf7698aa83a6d3eb5157144a3db40edc807541e19fc6"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 6.173494e-07,
+   "cuda_vs_cpuq": 0.0001032399,
+   "cpuq_vs_exact": 0.0001027464,
+   "sha": "7c48631c82a995bcd6a0bf7698aa83a6d3eb5157144a3db40edc807541e19fc6"
+  },
+  "identical": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 32768,
+  "nb": 1,
+  "qscale": 1,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, block_q8_0, block_q8_0>"
+   ],
+   "cuda_vs_exact": 1.305221e-06,
+   "cuda_vs_cpuq": 2.785015e-06,
+   "cpuq_vs_exact": 1.505173e-06,
+   "sha": "85acc4636aa1a5cdc57a5145e5d75fa743f2e37b70bc4c678b8a09d2c6020651"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 1.305221e-06,
+   "cuda_vs_cpuq": 2.785015e-06,
+   "cpuq_vs_exact": 1.505173e-06,
+   "sha": "85acc4636aa1a5cdc57a5145e5d75fa743f2e37b70bc4c678b8a09d2c6020651"
+  },
+  "identical": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 32768,
+  "nb": 1,
+  "qscale": 16,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, block_q8_0, block_q8_0>"
+   ],
+   "cuda_vs_exact": 1.209839e-06,
+   "cuda_vs_cpuq": 0.0001618696,
+   "cpuq_vs_exact": 0.0001578157,
+   "sha": "d8c37fd9e68dd2299fd897f407f5db9fa9c22842d7aeb28d150e1b18394e5a6f"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 1.209839e-06,
+   "cuda_vs_cpuq": 0.0001618696,
+   "cpuq_vs_exact": 0.0001578157,
+   "sha": "d8c37fd9e68dd2299fd897f407f5db9fa9c22842d7aeb28d150e1b18394e5a6f"
+  },
+  "identical": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 32768,
+  "nb": 2,
+  "qscale": 1,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, block_q8_0, block_q8_0>"
+   ],
+   "cuda_vs_exact": 2.481724e-06,
+   "cuda_vs_cpuq": 3.95905e-06,
+   "cpuq_vs_exact": 1.466298e-06,
+   "sha": "4590f23788f0d6040cff1468aea093312bea3bfb04da58c08a6deef90cb138c6"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 2.481724e-06,
+   "cuda_vs_cpuq": 3.95905e-06,
+   "cpuq_vs_exact": 1.466298e-06,
+   "sha": "4590f23788f0d6040cff1468aea093312bea3bfb04da58c08a6deef90cb138c6"
+  },
+  "identical": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 32768,
+  "nb": 2,
+  "qscale": 16,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, block_q8_0, block_q8_0>"
+   ],
+   "cuda_vs_exact": 7.004377e-07,
+   "cuda_vs_cpuq": 0.0001199811,
+   "cpuq_vs_exact": 0.0001174414,
+   "sha": "d604f4b5c16759f22d334f8ef2552a45c3cd02b0f48dba7d48b5c607914cbd51"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 7.004377e-07,
+   "cuda_vs_cpuq": 0.0001199811,
+   "cpuq_vs_exact": 0.0001174414,
+   "sha": "d604f4b5c16759f22d334f8ef2552a45c3cd02b0f48dba7d48b5c607914cbd51"
+  },
+  "identical": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 65536,
+  "nb": 1,
+  "qscale": 1,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, block_q8_0, block_q8_0>"
+   ],
+   "cuda_vs_exact": 2.923821e-06,
+   "cuda_vs_cpuq": 4.689296e-06,
+   "cpuq_vs_exact": 1.713185e-06,
+   "sha": "843ddaf7e637b6202065a632e3fa5a366d658e1484e46f301bb6051aaa3cd9da"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 2.923821e-06,
+   "cuda_vs_cpuq": 4.689296e-06,
+   "cpuq_vs_exact": 1.713185e-06,
+   "sha": "843ddaf7e637b6202065a632e3fa5a366d658e1484e46f301bb6051aaa3cd9da"
+  },
+  "identical": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 65536,
+  "nb": 1,
+  "qscale": 16,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, block_q8_0, block_q8_0>"
+   ],
+   "cuda_vs_exact": 6.689335e-07,
+   "cuda_vs_cpuq": 0.0001732505,
+   "cpuq_vs_exact": 0.0001708671,
+   "sha": "b955778f335ff5cf4f34aefb322541785ca92e8e2000436cef958e4b18ef271a"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 6.689335e-07,
+   "cuda_vs_cpuq": 0.0001732505,
+   "cpuq_vs_exact": 0.0001708671,
+   "sha": "b955778f335ff5cf4f34aefb322541785ca92e8e2000436cef958e4b18ef271a"
+  },
+  "identical": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 65536,
+  "nb": 2,
+  "qscale": 1,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, block_q8_0, block_q8_0>"
+   ],
+   "cuda_vs_exact": 5.629634e-06,
+   "cuda_vs_cpuq": 7.357418e-06,
+   "cpuq_vs_exact": 1.748821e-06,
+   "sha": "9a1d62802bd1b94ccd059065794aae9de93d8485b46fa48d619c6421f02b7677"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 5.629634e-06,
+   "cuda_vs_cpuq": 7.357418e-06,
+   "cpuq_vs_exact": 1.748821e-06,
+   "sha": "9a1d62802bd1b94ccd059065794aae9de93d8485b46fa48d619c6421f02b7677"
+  },
+  "identical": true
+ },
+ {
+  "type": "q8_0",
+  "kv": 65536,
+  "nb": 2,
+  "qscale": 16,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, block_q8_0, block_q8_0>"
+   ],
+   "cuda_vs_exact": 9.63514e-07,
+   "cuda_vs_cpuq": 0.0001541368,
+   "cpuq_vs_exact": 0.0001519379,
+   "sha": "13f10d6ab2905c78520403125fed937aa019ed9d0e68749fd5cb57eb4552f241"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 9.63514e-07,
+   "cuda_vs_cpuq": 0.0001541368,
+   "cpuq_vs_exact": 0.0001519379,
+   "sha": "13f10d6ab2905c78520403125fed937aa019ed9d0e68749fd5cb57eb4552f241"
+  },
+  "identical": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 8192,
+  "nb": 1,
+  "qscale": 1,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, block_q4_0, block_q4_0>"
+   ],
+   "cuda_vs_exact": 4.252722e-07,
+   "cuda_vs_cpuq": 1.957743e-06,
+   "cpuq_vs_exact": 1.545824e-06,
+   "sha": "2f257c16330cdd0404a21722e57ecae7e467d9d04a57d73bf524adcea28fc6af"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 4.252722e-07,
+   "cuda_vs_cpuq": 1.957743e-06,
+   "cpuq_vs_exact": 1.545824e-06,
+   "sha": "2f257c16330cdd0404a21722e57ecae7e467d9d04a57d73bf524adcea28fc6af"
+  },
+  "identical": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 8192,
+  "nb": 1,
+  "qscale": 16,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, block_q4_0, block_q4_0>"
+   ],
+   "cuda_vs_exact": 6.681672e-07,
+   "cuda_vs_cpuq": 0.0001111249,
+   "cpuq_vs_exact": 0.0001102096,
+   "sha": "88e2635998ded218d72587fb8535aa692f4d099fa19efb6844247e1e8018cf83"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 6.681672e-07,
+   "cuda_vs_cpuq": 0.0001111249,
+   "cpuq_vs_exact": 0.0001102096,
+   "sha": "88e2635998ded218d72587fb8535aa692f4d099fa19efb6844247e1e8018cf83"
+  },
+  "identical": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 8192,
+  "nb": 2,
+  "qscale": 1,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, block_q4_0, block_q4_0>"
+   ],
+   "cuda_vs_exact": 7.671599e-07,
+   "cuda_vs_cpuq": 2.327928e-06,
+   "cpuq_vs_exact": 1.592669e-06,
+   "sha": "866b443bdd2565469b64127a92d8679fb41a57cab072f7495c1b9d15df1e7d40"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 7.671599e-07,
+   "cuda_vs_cpuq": 2.327928e-06,
+   "cpuq_vs_exact": 1.592669e-06,
+   "sha": "866b443bdd2565469b64127a92d8679fb41a57cab072f7495c1b9d15df1e7d40"
+  },
+  "identical": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 8192,
+  "nb": 2,
+  "qscale": 16,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, block_q4_0, block_q4_0>"
+   ],
+   "cuda_vs_exact": 6.603613e-07,
+   "cuda_vs_cpuq": 0.0001063623,
+   "cpuq_vs_exact": 0.0001087828,
+   "sha": "9d4bc30596fdfe1267faa6efea14f0ea2b9120f9da652a9e05b40e2040e21058"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 6.603613e-07,
+   "cuda_vs_cpuq": 0.0001063623,
+   "cpuq_vs_exact": 0.0001087828,
+   "sha": "9d4bc30596fdfe1267faa6efea14f0ea2b9120f9da652a9e05b40e2040e21058"
+  },
+  "identical": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 32768,
+  "nb": 1,
+  "qscale": 1,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, block_q4_0, block_q4_0>"
+   ],
+   "cuda_vs_exact": 1.33151e-06,
+   "cuda_vs_cpuq": 2.815695e-06,
+   "cpuq_vs_exact": 1.486826e-06,
+   "sha": "9034aabc7fbcd9acef0364ef33007caa8a1a208d31abfc42baa6a16008355575"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 1.33151e-06,
+   "cuda_vs_cpuq": 2.815695e-06,
+   "cpuq_vs_exact": 1.486826e-06,
+   "sha": "9034aabc7fbcd9acef0364ef33007caa8a1a208d31abfc42baa6a16008355575"
+  },
+  "identical": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 32768,
+  "nb": 1,
+  "qscale": 16,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, block_q4_0, block_q4_0>"
+   ],
+   "cuda_vs_exact": 8.960567e-07,
+   "cuda_vs_cpuq": 0.0001564668,
+   "cpuq_vs_exact": 0.0001586791,
+   "sha": "02cc9ef9a977fe39bd5d5bf8de811abcf02f48cfe59bf3661879df09d8055e8e"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 8.960567e-07,
+   "cuda_vs_cpuq": 0.0001564668,
+   "cpuq_vs_exact": 0.0001586791,
+   "sha": "02cc9ef9a977fe39bd5d5bf8de811abcf02f48cfe59bf3661879df09d8055e8e"
+  },
+  "identical": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 32768,
+  "nb": 2,
+  "qscale": 1,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, block_q4_0, block_q4_0>"
+   ],
+   "cuda_vs_exact": 2.516663e-06,
+   "cuda_vs_cpuq": 3.933225e-06,
+   "cpuq_vs_exact": 1.451289e-06,
+   "sha": "c6e40631f6b387665a00d6e536b7c24fc7c53c244fded0eb2b6ccf9b256ee100"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 2.516663e-06,
+   "cuda_vs_cpuq": 3.933225e-06,
+   "cpuq_vs_exact": 1.451289e-06,
+   "sha": "c6e40631f6b387665a00d6e536b7c24fc7c53c244fded0eb2b6ccf9b256ee100"
+  },
+  "identical": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 32768,
+  "nb": 2,
+  "qscale": 16,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, block_q4_0, block_q4_0>"
+   ],
+   "cuda_vs_exact": 9.740053e-07,
+   "cuda_vs_cpuq": 0.0001140825,
+   "cpuq_vs_exact": 0.0001142179,
+   "sha": "13fca8e22fe1c099cc50180fa03cc3d27e8090b264a5b36f58b2e59fdb8c7b16"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 9.740053e-07,
+   "cuda_vs_cpuq": 0.0001140825,
+   "cpuq_vs_exact": 0.0001142179,
+   "sha": "13fca8e22fe1c099cc50180fa03cc3d27e8090b264a5b36f58b2e59fdb8c7b16"
+  },
+  "identical": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 65536,
+  "nb": 1,
+  "qscale": 1,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, block_q4_0, block_q4_0>"
+   ],
+   "cuda_vs_exact": 2.833267e-06,
+   "cuda_vs_cpuq": 4.497103e-06,
+   "cpuq_vs_exact": 1.685033e-06,
+   "sha": "8f67936ee6a49d39bee377632b145b76c8d3f9ff5d27257d37882701e82ef27a"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 2.833267e-06,
+   "cuda_vs_cpuq": 4.497103e-06,
+   "cpuq_vs_exact": 1.685033e-06,
+   "sha": "8f67936ee6a49d39bee377632b145b76c8d3f9ff5d27257d37882701e82ef27a"
+  },
+  "identical": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 65536,
+  "nb": 1,
+  "qscale": 16,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, block_q4_0, block_q4_0>"
+   ],
+   "cuda_vs_exact": 7.126422e-07,
+   "cuda_vs_cpuq": 0.0001612908,
+   "cpuq_vs_exact": 0.0001639577,
+   "sha": "45098bef84e8157a135fcfc0235e749cb89d3acee11eb476eec8694d3d35e274"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 1, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 7.126422e-07,
+   "cuda_vs_cpuq": 0.0001612908,
+   "cpuq_vs_exact": 0.0001639577,
+   "sha": "45098bef84e8157a135fcfc0235e749cb89d3acee11eb476eec8694d3d35e274"
+  },
+  "identical": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 65536,
+  "nb": 2,
+  "qscale": 1,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, block_q4_0, block_q4_0>"
+   ],
+   "cuda_vs_exact": 5.480089e-06,
+   "cuda_vs_cpuq": 7.146332e-06,
+   "cpuq_vs_exact": 1.724134e-06,
+   "sha": "7abb9c439fa5b224c701ee110ed875ba6086ec5b5a88bd4f5f9f9f1a747e2bff"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 5.480089e-06,
+   "cuda_vs_cpuq": 7.146332e-06,
+   "cpuq_vs_exact": 1.724134e-06,
+   "sha": "7abb9c439fa5b224c701ee110ed875ba6086ec5b5a88bd4f5f9f9f1a747e2bff"
+  },
+  "identical": true
+ },
+ {
+  "type": "q4_0",
+  "kv": 65536,
+  "nb": 2,
+  "qscale": 16,
+  "ON_quant": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, block_q4_0, block_q4_0>"
+   ],
+   "cuda_vs_exact": 9.413734e-07,
+   "cuda_vs_cpuq": 0.0001498281,
+   "cpuq_vs_exact": 0.0001516505,
+   "sha": "06e851bb22dc5264b12faf5ff0fa6d2e7e0ffecd9d52122b53038ecf25d0951f"
+  },
+  "F16_tensor": {
+   "rc": 0,
+   "launch": [
+    "launch_fattn<256, 2, 8, __half2, __half2>"
+   ],
+   "cuda_vs_exact": 9.413734e-07,
+   "cuda_vs_cpuq": 0.0001498281,
+   "cpuq_vs_exact": 0.0001516505,
+   "sha": "06e851bb22dc5264b12faf5ff0fa6d2e7e0ffecd9d52122b53038ecf25d0951f"
+  },
+  "identical": true
+ }
+]

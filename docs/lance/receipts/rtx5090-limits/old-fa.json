@@ -1,0 +1,28 @@
+{
+ "oldctl": {
+  "rc": 0,
+  "passed": [
+   [
+    "4040",
+    "4040"
+   ]
+  ],
+  "backends": [
+   "2/2 backends passed"
+  ],
+  "fail_lines": 0
+ },
+ "oldours": {
+  "rc": 0,
+  "passed": [
+   [
+    "4061",
+    "4061"
+   ]
+  ],
+  "backends": [
+   "2/2 backends passed"
+  ],
+  "fail_lines": 0
+ }
+}

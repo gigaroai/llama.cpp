@@ -1,0 +1,473 @@
+pod-full phase 1 verdict. Arms: ours_def = OURS, all switches default; ours_rr = OURS GGML_CUDA_FA_MMA_REROUTE_VEC=1;
+ours_q4r_rr = OURS GGML_CUDA_FA_Q4_MMA_MAX_QUERIES=128 + REROUTE_VEC=1; ours_off = OURS Q8_MMA=0 Q4_MMA=0 KV_STAGING=0 KV_PREFETCH=0;
+ctl = CONTROL 0df40737; theirs_on = PR 31802 head, default switches. Ratios are TIME a/b per pass (p1 p2); below 1 = a faster.
+The cap-raised arm also has the reroute on. Where a cap-raised number is compared with a capped one this is done at 4+ queries
+(the reroute only acts on 1-2 query ops, checked below by kernel label), or against ours_rr at 1-2 queries.
+rows=1200 failed=0 shapes=100 passes=[1, 2]
+  pass 1: {'ours_def': 100, 'theirs_on': 100, 'ours_rr': 100, 'ctl': 100, 'ours_q4r_rr': 100, 'ours_off': 100}
+  pass 2: {'ctl': 100, 'ours_q4r_rr': 100, 'ours_off': 100, 'ours_def': 100, 'theirs_on': 100, 'ours_rr': 100}
+missing cells in passes 1,2: 0 []
+GPU temperature before a run: min 37 max 80 C
+first run 00:46:41, last run 01:08:13 (UTC, start of run)
+
+== C1: q4_0 query cap raised (ours_q4r_rr) ==
+shapes with 4+ queries where the cap-raised arm launches a different kernel than the default arm: 10; same kernel: 50
+   by (head, type, queries): {(256, 'q4_0', 16): 5, (256, 'q4_0', 64): 5}
+-- per changed shape: default kernel -> raised kernel; ours_def/theirs (before), ours_q4r_rr/theirs (after), ours_q4r_rr/ours_def (raised vs the conversion route)
+   hs256 q4_0 kv=8192 q=16: [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup] -> [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,false,false> +fixup]
+        us p1/p2: ours_def 76.7/77.1  ours_q4r_rr 52.1/52.2  theirs 49.6/50.7  ctl 77.0/77.4 [theirs kernel flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]
+        ours_def/theirs 1.546 1.521   ours_raised/theirs 1.050 1.030   ours_raised/ours_def 0.679 0.677
+   hs256 q4_0 kv=8192 q=64: [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup] -> [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,false,false> +fixup]
+        us p1/p2: ours_def 143.6/143.3  ours_q4r_rr 146.1/146.5  theirs 128.2/128.5  ctl 143.0/144.0 [theirs kernel flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]
+        ours_def/theirs 1.120 1.115   ours_raised/theirs 1.140 1.140   ours_raised/ours_def 1.017 1.022
+   hs256 q4_0 kv=32768 q=16: [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup] -> [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,false,false> +fixup]
+        us p1/p2: ours_def 353.8/354.8  ours_q4r_rr 145.7/145.4  theirs 128.4/128.9  ctl 355.7/354.6 [theirs kernel flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]
+        ours_def/theirs 2.755 2.753   ours_raised/theirs 1.135 1.128   ours_raised/ours_def 0.412 0.410
+   hs256 q4_0 kv=32768 q=64: [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup] -> [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,false,false> +fixup]
+        us p1/p2: ours_def 568.0/568.9  ours_q4r_rr 526.5/527.4  theirs 453.6/456.9  ctl 568.3/568.5 [theirs kernel flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]
+        ours_def/theirs 1.252 1.245   ours_raised/theirs 1.161 1.154   ours_raised/ours_def 0.927 0.927
+   hs256 q4_0 kv=65536 q=16: [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup] -> [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,true,false> +fixup]
+        us p1/p2: ours_def 709.9/709.4  ours_q4r_rr 276.7/278.8  theirs 249.9/250.8  ctl 709.8/709.6 [theirs kernel flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]
+        ours_def/theirs 2.841 2.829   ours_raised/theirs 1.107 1.112   ours_raised/ours_def 0.390 0.393
+   hs256 q4_0 kv=65536 q=64: [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup] -> [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,true,false> +fixup]
+        us p1/p2: ours_def 1130.1/1130.0  ours_q4r_rr 1037.1/1035.9  theirs 911.8/907.7  ctl 1129.6/1130.0 [theirs kernel flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]
+        ours_def/theirs 1.239 1.245   ours_raised/theirs 1.137 1.141   ours_raised/ours_def 0.918 0.917
+   hs256 q4_0 kv=131072 q=16: [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup] -> [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,true,false> +fixup]
+        us p1/p2: ours_def 1383.6/1384.1  ours_q4r_rr 529.9/529.6  theirs 478.4/476.3  ctl 1384.1/1383.4 [theirs kernel flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]
+        ours_def/theirs 2.892 2.906   ours_raised/theirs 1.108 1.112   ours_raised/ours_def 0.383 0.383
+   hs256 q4_0 kv=131072 q=64: [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup] -> [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,true,false> +fixup]
+        us p1/p2: ours_def 2254.8/2254.7  ours_q4r_rr 2061.1/2062.6  theirs 1798.0/1795.0  ctl 2256.0/2256.9 [theirs kernel flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]
+        ours_def/theirs 1.254 1.256   ours_raised/theirs 1.146 1.149   ours_raised/ours_def 0.914 0.915
+   hs256 q4_0 kv=250112 q=16: [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup] -> [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,true,false> +fixup]
+        us p1/p2: ours_def 2599.2/2599.5  ours_q4r_rr 1000.3/997.6  theirs 881.6/881.2  ctl 2599.8/2600.9 [theirs kernel flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]
+        ours_def/theirs 2.948 2.950   ours_raised/theirs 1.135 1.132   ours_raised/ours_def 0.385 0.384
+   hs256 q4_0 kv=250112 q=64: [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup] -> [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,true,false> +fixup]
+        us p1/p2: ours_def 4301.1/4299.1  ours_q4r_rr 3940.8/3936.7  theirs 3399.9/3402.0  ctl 4303.1/4302.2 [theirs kernel flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]
+        ours_def/theirs 1.265 1.264   ours_raised/theirs 1.159 1.157   ours_raised/ours_def 0.916 0.916
+raised cap SLOWER than the default route in both passes (ratio > 1.000): 1 shapes [('hs256 q4_0 kv=8192 q=64', '1.017/1.022')]
+   of these by more than 5% in both passes: 0 []
+   hs256 q4_0 q=16 over 5 KV sizes: geomean ours_def/theirs 2.524, ours_raised/theirs 1.104, ours_raised/ours_def 0.438
+   hs256 q4_0 q=64 over 5 KV sizes: geomean ours_def/theirs 1.224, ours_raised/theirs 1.148, ours_raised/ours_def 0.938
+   hs128 q4_0 q=16 over 5 KV sizes: geomean ours_def/theirs 1.122, ours_raised/theirs 1.121, ours_raised/ours_def 0.999
+   hs128 q4_0 q=64 over 5 KV sizes: geomean ours_def/theirs 1.111, ours_raised/theirs 1.111, ours_raised/ours_def 1.000
+control of the method: 4+ query shapes with the SAME kernel in both arms whose time differs by more than 5% in a pass: 1 [('hs256 q8_0 kv=8192 q=16', '1.060/1.004')]
+
+== C2: 1-2 query shapes with the reroute OFF (default) ==
+1-2 query shapes: 40. (default kernel label == control label [modulo the two extra template args], reroute changes the kernel): {(True, True): 40}
+   (queries, ours_def kernel, ours_rr kernel, ctl kernel, theirs kernel): count
+   (1, 'flash_attn_ext_vec', 'flash_attn_ext_f16', 'flash_attn_ext_vec', 'flash_attn_ext_f16'): 20
+   (2, 'flash_attn_ext_vec', 'flash_attn_ext_f16', 'flash_attn_ext_vec', 'flash_attn_ext_f16'): 20
+   ours_def/ctl                                 hs256 q8_0 q=1: geomean 1.008 min 0.991 max 1.094 | by KV rows (p1/p2): 8192:1.094/1.002  32768:0.991/1.000  65536:0.994/1.001  131072:1.001/1.005  250112:0.997/1.001
+   ours_def/ctl                                 hs256 q8_0 q=2: geomean 0.999 min 0.993 max 1.006 | by KV rows (p1/p2): 8192:1.006/0.993  32768:0.995/1.002  65536:1.000/0.994  131072:1.001/0.996  250112:1.001/0.999
+   ours_def/ctl                                 hs256 q4_0 q=1: geomean 1.002 min 0.993 max 1.013 | by KV rows (p1/p2): 8192:1.009/1.013  32768:1.013/0.998  65536:0.993/0.998  131072:0.995/1.002  250112:0.997/1.000
+   ours_def/ctl                                 hs256 q4_0 q=2: geomean 1.001 min 0.990 max 1.006 | by KV rows (p1/p2): 8192:0.990/1.000  32768:0.999/1.004  65536:1.005/1.003  131072:1.006/1.004  250112:0.997/1.002
+   ours_def/ctl                                 hs128 q8_0 q=1: geomean 1.003 min 0.994 max 1.026 | by KV rows (p1/p2): 8192:1.003/1.000  32768:1.026/1.008  65536:1.001/0.997  131072:0.995/0.994  250112:0.996/1.007
+   ours_def/ctl                                 hs128 q8_0 q=2: geomean 1.005 min 0.987 max 1.016 | by KV rows (p1/p2): 8192:1.009/1.002  32768:1.016/1.013  65536:1.000/0.987  131072:1.010/1.004  250112:1.001/1.004
+   ours_def/ctl                                 hs128 q4_0 q=1: geomean 0.992 min 0.976 max 1.002 | by KV rows (p1/p2): 8192:0.979/0.997  32768:0.976/1.002  65536:0.983/1.000  131072:1.000/1.001  250112:0.986/1.001
+   ours_def/ctl                                 hs128 q4_0 q=2: geomean 0.999 min 0.990 max 1.004 | by KV rows (p1/p2): 8192:1.000/1.000  32768:0.999/0.996  65536:1.002/0.990  131072:1.000/1.003  250112:1.004/1.000
+   ours_def/theirs_on                           hs256 q8_0 q=1: geomean 1.763 min 1.603 max 2.000 | by KV rows (p1/p2): 8192:1.747/1.603  32768:2.000/2.000  65536:1.679/1.702  131072:1.723/1.734  250112:1.739/1.747
+   ours_def/theirs_on                           hs256 q8_0 q=2: geomean 2.315 min 2.075 max 3.110 | by KV rows (p1/p2): 8192:2.306/2.220  32768:3.086/3.110  65536:2.076/2.075  131072:2.120/2.135  250112:2.146/2.153
+   ours_def/theirs_on                           hs256 q4_0 q=1: geomean 2.154 min 1.748 max 2.406 | by KV rows (p1/p2): 8192:1.800/1.748  32768:2.230/2.232  65536:2.209/2.214  131072:2.202/2.203  250112:2.406/2.402
+   ours_def/theirs_on                           hs256 q4_0 q=2: geomean 3.106 min 2.445 max 3.679 | by KV rows (p1/p2): 8192:2.451/2.445  32768:3.281/3.289  65536:3.403/3.380  131072:2.887/2.885  250112:3.679/3.671
+   ours_def/theirs_on                           hs128 q8_0 q=1: geomean 1.508 min 1.336 max 2.000 | by KV rows (p1/p2): 8192:1.541/1.526  32768:2.000/1.986  65536:1.350/1.336  131072:1.366/1.361  250112:1.393/1.391
+   ours_def/theirs_on                           hs128 q8_0 q=2: geomean 2.043 min 1.793 max 2.802 | by KV rows (p1/p2): 8192:2.028/2.028  32768:2.742/2.802  65536:1.822/1.793  131072:1.863/1.850  250112:1.889/1.889
+   ours_def/theirs_on                           hs128 q4_0 q=1: geomean 1.746 min 1.432 max 1.947 | by KV rows (p1/p2): 8192:1.432/1.438  32768:1.801/1.831  65536:1.823/1.849  131072:1.752/1.734  250112:1.947/1.942
+   ours_def/theirs_on                           hs128 q4_0 q=2: geomean 2.438 min 1.930 max 2.750 | by KV rows (p1/p2): 8192:1.930/1.939  32768:2.535/2.553  65536:2.655/2.604  131072:2.428/2.433  250112:2.750/2.730
+   ours_rr/ctl                                  hs256 q8_0 q=1: geomean 0.526 min 0.363 max 0.604 | by KV rows (p1/p2): 8192:0.552/0.539  32768:0.363/0.367  65536:0.604/0.600  131072:0.584/0.584  250112:0.578/0.577
+   ours_rr/ctl                                  hs256 q8_0 q=2: geomean 0.424 min 0.306 max 0.491 | by KV rows (p1/p2): 8192:0.423/0.419  32768:0.306/0.308  65536:0.491/0.479  131072:0.473/0.467  250112:0.466/0.465
+   ours_rr/ctl                                  hs256 q4_0 q=1: geomean 0.401 min 0.320 max 0.612 | by KV rows (p1/p2): 8192:0.612/0.600  32768:0.370/0.358  65536:0.341/0.345  131072:0.424/0.428  250112:0.320/0.321
+   ours_rr/ctl                                  hs256 q4_0 q=2: geomean 0.335 min 0.279 max 0.452 | by KV rows (p1/p2): 8192:0.435/0.452  32768:0.331/0.333  65536:0.303/0.303  131072:0.340/0.340  250112:0.279/0.279
+   ours_rr/ctl                                  hs128 q8_0 q=1: geomean 0.618 min 0.372 max 0.760 | by KV rows (p1/p2): 8192:0.589/0.599  32768:0.377/0.372  65536:0.758/0.760  131072:0.735/0.738  250112:0.720/0.729
+   ours_rr/ctl                                  hs128 q8_0 q=2: geomean 0.456 min 0.266 max 0.561 | by KV rows (p1/p2): 8192:0.451/0.452  32768:0.267/0.266  65536:0.560/0.561  131072:0.549/0.549  250112:0.533/0.535
+   ours_rr/ctl                                  hs128 q4_0 q=1: geomean 0.512 min 0.419 max 0.715 | by KV rows (p1/p2): 8192:0.702/0.715  32768:0.419/0.422  65536:0.453/0.454  131072:0.575/0.582  250112:0.446/0.455
+   ours_rr/ctl                                  hs128 q4_0 q=2: geomean 0.370 min 0.302 max 0.536 | by KV rows (p1/p2): 8192:0.536/0.532  32768:0.303/0.302  65536:0.317/0.319  131072:0.418/0.420  250112:0.323/0.324
+   ours_rr/theirs_on                            hs256 q8_0 q=1: geomean 0.921 min 0.732 max 1.020 | by KV rows (p1/p2): 8192:0.881/0.863  32768:0.732/0.735  65536:1.020/1.020  131072:1.005/1.008  250112:1.009/1.007
+   ours_rr/theirs_on                            hs256 q8_0 q=2: geomean 0.983 min 0.938 max 1.019 | by KV rows (p1/p2): 8192:0.970/0.938  32768:0.949/0.956  65536:1.019/0.999  131072:1.002/1.001  250112:1.000/1.001
+   ours_rr/theirs_on                            hs256 q4_0 q=1: geomean 0.861 min 0.758 max 1.092 | by KV rows (p1/p2): 8192:1.092/1.035  32768:0.815/0.801  65536:0.758/0.767  131072:0.939/0.941  250112:0.771/0.770
+   ours_rr/theirs_on                            hs256 q4_0 q=2: geomean 1.040 min 0.974 max 1.106 | by KV rows (p1/p2): 8192:1.077/1.106  32768:1.086/1.090  65536:1.027/1.021  131072:0.974/0.976  250112:1.028/1.023
+   ours_rr/theirs_on                            hs128 q8_0 q=1: geomean 0.929 min 0.733 max 1.022 | by KV rows (p1/p2): 8192:0.904/0.915  32768:0.734/0.733  65536:1.022/1.019  131072:1.009/1.011  250112:1.007/1.007
+   ours_rr/theirs_on                            hs128 q8_0 q=2: geomean 0.928 min 0.721 max 1.019 | by KV rows (p1/p2): 8192:0.906/0.915  32768:0.721/0.736  65536:1.019/1.019  131072:1.012/1.011  250112:1.006/1.007
+   ours_rr/theirs_on                            hs128 q4_0 q=1: geomean 0.900 min 0.771 max 1.031 | by KV rows (p1/p2): 8192:1.026/1.031  32768:0.774/0.771  65536:0.840/0.839  131072:1.007/1.008  250112:0.880/0.882
+   ours_rr/theirs_on                            hs128 q4_0 q=2: geomean 0.904 min 0.768 max 1.035 | by KV rows (p1/p2): 8192:1.035/1.031  32768:0.768/0.775  65536:0.840/0.838  131072:1.015/1.020  250112:0.885/0.885
+   ours_def/ours_rr (what the default gives up) hs256 q8_0 q=1: geomean 1.915 min 1.645 max 2.734 | by KV rows (p1/p2): 8192:1.983/1.858  32768:2.734/2.722  65536:1.645/1.668  131072:1.714/1.720  250112:1.724/1.735
+   ours_def/ours_rr (what the default gives up) hs256 q8_0 q=2: geomean 2.355 min 2.037 max 3.253 | by KV rows (p1/p2): 8192:2.378/2.367  32768:3.253/3.253  65536:2.037/2.077  131072:2.116/2.134  250112:2.146/2.151
+   ours_def/ours_rr (what the default gives up) hs256 q4_0 q=1: geomean 2.500 min 1.648 max 3.119 | by KV rows (p1/p2): 8192:1.648/1.689  32768:2.736/2.787  65536:2.912/2.888  131072:2.345/2.342  250112:3.119/3.119
+   ours_def/ours_rr (what the default gives up) hs256 q4_0 q=2: geomean 2.987 min 2.211 max 3.590 | by KV rows (p1/p2): 8192:2.277/2.211  32768:3.020/3.018  65536:3.314/3.311  131072:2.963/2.955  250112:3.577/3.590
+   ours_def/ours_rr (what the default gives up) hs128 q8_0 q=1: geomean 1.623 min 1.312 max 2.723 | by KV rows (p1/p2): 8192:1.704/1.668  32768:2.723/2.710  65536:1.321/1.312  131072:1.354/1.346  250112:1.383/1.382
+   ours_def/ours_rr (what the default gives up) hs128 q8_0 q=2: geomean 2.202 min 1.760 max 3.806 | by KV rows (p1/p2): 8192:2.238/2.218  32768:3.804/3.806  65536:1.787/1.760  131072:1.840/1.830  250112:1.877/1.876
+   ours_def/ours_rr (what the default gives up) hs128 q4_0 q=1: geomean 1.939 min 1.395 max 2.376 | by KV rows (p1/p2): 8192:1.395/1.395  32768:2.328/2.376  65536:2.170/2.205  131072:1.740/1.720  250112:2.211/2.202
+   ours_def/ours_rr (what the default gives up) hs128 q4_0 q=2: geomean 2.699 min 1.866 max 3.299 | by KV rows (p1/p2): 8192:1.866/1.881  32768:3.299/3.295  65536:3.159/3.105  131072:2.391/2.386  250112:3.108/3.086
+   theirs_on/ctl                                hs256 q8_0 q=1: geomean 0.572 min 0.496 max 0.626 | by KV rows (p1/p2): 8192:0.626/0.625  32768:0.496/0.500  65536:0.592/0.588  131072:0.581/0.579  250112:0.573/0.573
+   theirs_on/ctl                                hs256 q8_0 q=2: geomean 0.431 min 0.322 max 0.482 | by KV rows (p1/p2): 8192:0.436/0.447  32768:0.322/0.322  65536:0.482/0.479  131072:0.472/0.466  250112:0.466/0.464
+   theirs_on/ctl                                hs256 q4_0 q=1: geomean 0.465 min 0.415 max 0.580 | by KV rows (p1/p2): 8192:0.561/0.580  32768:0.454/0.447  65536:0.450/0.451  131072:0.452/0.455  250112:0.415/0.416
+   theirs_on/ctl                                hs256 q4_0 q=2: geomean 0.322 min 0.271 max 0.409 | by KV rows (p1/p2): 8192:0.404/0.409  32768:0.305/0.305  65536:0.295/0.297  131072:0.348/0.348  250112:0.271/0.273
+   theirs_on/ctl                                hs128 q8_0 q=1: geomean 0.665 min 0.507 max 0.746 | by KV rows (p1/p2): 8192:0.651/0.655  32768:0.513/0.507  65536:0.742/0.746  131072:0.729/0.730  250112:0.715/0.724
+   theirs_on/ctl                                hs128 q8_0 q=2: geomean 0.492 min 0.362 max 0.550 | by KV rows (p1/p2): 8192:0.498/0.494  32768:0.371/0.362  65536:0.549/0.550  131072:0.542/0.543  250112:0.530/0.531
+   theirs_on/ctl                                hs128 q4_0 q=1: geomean 0.568 min 0.506 max 0.693 | by KV rows (p1/p2): 8192:0.684/0.693  32768:0.542/0.547  65536:0.539/0.541  131072:0.571/0.578  250112:0.506/0.516
+   theirs_on/ctl                                hs128 q4_0 q=2: geomean 0.410 min 0.365 max 0.518 | by KV rows (p1/p2): 8192:0.518/0.516  32768:0.394/0.390  65536:0.377/0.380  131072:0.412/0.412  250112:0.365/0.366
+   ours_def vs ctl over the 40 shapes with 1-2 queries (5%, both passes): {'passes_disagree': 1, 'within_5pct': 39}; geomean 1.001
+   ours_def vs theirs_on over the 40 shapes with 1-2 queries (5%, both passes): {'theirs_on_faster': 40}; geomean 2.086
+   ours_rr vs ctl over the 40 shapes with 1-2 queries (5%, both passes): {'ours_rr_faster': 40}; geomean 0.447
+   ours_rr vs theirs_on over the 40 shapes with 1-2 queries (5%, both passes): {'ours_rr_faster': 16, 'passes_disagree': 3, 'within_5pct': 19, 'theirs_on_faster': 2}; geomean 0.932
+   ours_rr vs ours_def over the 40 shapes with 1-2 queries (5%, both passes): {'ours_rr_faster': 40}; geomean 0.447
+
+== C3: head to head ==
+BEST ours (cap raised + reroute) vs theirs: {'ours_faster': 17, 'within_5pct': 53, 'passes_disagree': 6, 'theirs_faster': 24} over 100 shapes; geometric mean of time ours/theirs: pass 1 0.9984, pass 2 0.9974, both 0.9979
+-- theirs_faster: 24 shapes (largest first)
+   hs128 q4_0 kv=250112 q=16: ours 555.4/555.9 us [flash_attn_ext_f16<128,128,16,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 479.0/471.2 us [flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.159 1.180
+   hs128 q4_0 kv=65536 q=16: ours 166.9/166.4 us [flash_attn_ext_f16<128,128,16,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 142.2/142.9 us [flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.174 1.164
+   hs256 q4_0 kv=250112 q=64: ours 3940.8/3936.7 us [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,true,false> +fixup] vs theirs 3399.9/3402.0 us [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.159 1.157
+   hs256 q4_0 kv=32768 q=64: ours 526.5/527.4 us [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 453.6/456.9 us [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.161 1.154
+   hs256 q4_0 kv=131072 q=64: ours 2061.1/2062.6 us [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,true,false> +fixup] vs theirs 1798.0/1795.0 us [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.146 1.149
+   hs128 q4_0 kv=65536 q=4: ours 107.4/107.2 us [flash_attn_ext_f16<128,128,4,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 94.1/94.1 us [flash_attn_ext_f16<128,128,4,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.141 1.139
+   hs256 q4_0 kv=8192 q=64: ours 146.1/146.5 us [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 128.2/128.5 us [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.140 1.140
+   hs256 q4_0 kv=65536 q=64: ours 1037.1/1035.9 us [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,true,false> +fixup] vs theirs 911.8/907.7 us [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.137 1.141
+   hs128 q4_0 kv=65536 q=64: ours 545.6/542.1 us [flash_attn_ext_f16<128,128,16,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 481.3/477.8 us [flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.134 1.135
+   hs256 q4_0 kv=250112 q=16: ours 1000.3/997.6 us [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,true,false> +fixup] vs theirs 881.6/881.2 us [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.135 1.132
+   hs128 q4_0 kv=250112 q=4: ours 390.6/390.0 us [flash_attn_ext_f16<128,128,4,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 344.6/344.2 us [flash_attn_ext_f16<128,128,4,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.133 1.133
+   hs128 q4_0 kv=131072 q=64: ours 1066.1/1066.4 us [flash_attn_ext_f16<128,128,16,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 945.3/939.1 us [flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.128 1.136
+   hs256 q4_0 kv=32768 q=16: ours 145.7/145.4 us [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 128.4/128.9 us [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.135 1.128
+   hs128 q4_0 kv=250112 q=64: ours 2013.9/2012.1 us [flash_attn_ext_f16<128,128,16,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 1785.4/1797.7 us [flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.128 1.119
+   hs128 q4_0 kv=131072 q=16: ours 314.1/312.8 us [flash_attn_ext_f16<128,128,16,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 281.4/281.0 us [flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.116 1.113
+   hs256 q4_0 kv=131072 q=16: ours 529.9/529.6 us [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,true,false> +fixup] vs theirs 478.4/476.3 us [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.108 1.112
+   hs256 q4_0 kv=65536 q=16: ours 276.7/278.8 us [flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,true,false> +fixup] vs theirs 249.9/250.8 us [flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.107 1.112
+   hs128 q4_0 kv=32768 q=16: ours 77.8/77.7 us [flash_attn_ext_f16<128,128,16,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 71.5/71.3 us [flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.088 1.090
+   hs128 q4_0 kv=8192 q=64: ours 77.7/77.6 us [flash_attn_ext_f16<128,128,16,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 71.5/71.5 us [flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.087 1.085
+   hs256 q4_0 kv=32768 q=2: ours 59.1/59.3 us [flash_attn_ext_f16<256,256,2,8,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 54.5/54.7 us [flash_attn_ext_f16<256,256,2,8,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.084 1.084
+   hs128 q4_0 kv=32768 q=64: ours 261.2/260.4 us [flash_attn_ext_f16<128,128,16,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 241.6/241.2 us [flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.081 1.080
+   hs256 q4_0 kv=8192 q=2: ours 25.4/25.2 us [flash_attn_ext_f16<256,256,2,8,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 23.5/23.6 us [flash_attn_ext_f16<256,256,2,8,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.081 1.068
+   hs128 q8_0 kv=32768 q=16: ours 94.3/94.4 us [flash_attn_ext_f16<128,128,16,4,false,false,false,q8_0,q8_0,false,false> +fixup] vs theirs 88.0/88.0 us [flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,1,1> +fixup]; ours/theirs 1.072 1.073
+   hs128 q4_0 kv=8192 q=16: ours 33.7/33.7 us [flash_attn_ext_f16<128,128,16,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 31.6/31.6 us [flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 1.066 1.066
+-- ours_faster: 17 shapes (largest first)
+   hs256 q8_0 kv=32768 q=1: ours 46.7/46.7 us [flash_attn_ext_f16<256,256,1,8,false,false,false,q8_0,q8_0,true,false> +fixup] vs theirs 63.7/64.5 us [flash_attn_ext_f16<256,256,1,8,false,false,false,f16,f16,1,1> +fixup]; ours/theirs 0.733 0.724
+   hs128 q8_0 kv=32768 q=2: ours 38.3/38.2 us [flash_attn_ext_f16<128,128,2,4,false,false,false,q8_0,q8_0,false,false> +fixup] vs theirs 53.0/51.9 us [flash_attn_ext_f16<128,128,2,4,false,false,false,f16,f16,1,1> +fixup]; ours/theirs 0.723 0.736
+   hs128 q8_0 kv=32768 q=1: ours 37.9/38.5 us [flash_attn_ext_f16<128,128,2,4,false,false,false,q8_0,q8_0,false,false> +fixup] vs theirs 51.6/51.7 us [flash_attn_ext_f16<128,128,2,4,false,false,false,f16,f16,1,1> +fixup]; ours/theirs 0.734 0.745
+   hs256 q4_0 kv=65536 q=1: ours 92.1/92.0 us [flash_attn_ext_f16<256,256,1,8,false,false,false,q4_0,q4_0,true,false> +fixup] vs theirs 121.3/121.2 us [flash_attn_ext_f16<256,256,1,8,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 0.759 0.759
+   hs256 q4_0 kv=250112 q=1: ours 335.0/335.2 us [flash_attn_ext_f16<256,256,1,8,false,false,false,q4_0,q4_0,true,false> +fixup] vs theirs 433.9/435.0 us [flash_attn_ext_f16<256,256,1,8,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 0.772 0.771
+   hs128 q4_0 kv=32768 q=2: ours 45.2/45.1 us [flash_attn_ext_f16<128,128,2,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 58.7/58.2 us [flash_attn_ext_f16<128,128,2,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 0.770 0.775
+   hs128 q4_0 kv=32768 q=1: ours 45.5/44.7 us [flash_attn_ext_f16<128,128,2,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 57.9/58.0 us [flash_attn_ext_f16<128,128,2,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 0.786 0.771
+   hs256 q4_0 kv=32768 q=1: ours 49.6/51.1 us [flash_attn_ext_f16<256,256,1,8,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 62.2/62.2 us [flash_attn_ext_f16<256,256,1,8,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 0.797 0.822
+   hs128 q4_0 kv=65536 q=2: ours 95.2/95.0 us [flash_attn_ext_f16<128,128,2,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 113.4/113.3 us [flash_attn_ext_f16<128,128,2,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 0.840 0.838
+   hs128 q4_0 kv=65536 q=1: ours 95.1/94.8 us [flash_attn_ext_f16<128,128,2,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 112.5/112.7 us [flash_attn_ext_f16<128,128,2,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 0.845 0.841
+   hs256 q8_0 kv=8192 q=1: ours 22.5/22.6 us [flash_attn_ext_f16<256,256,1,8,false,false,false,q8_0,q8_0,true,false> +fixup] vs theirs 26.1/26.2 us [flash_attn_ext_f16<256,256,1,8,false,false,false,f16,f16,1,1> +fixup]; ours/theirs 0.862 0.863
+   hs128 q4_0 kv=250112 q=1: ours 366.7/366.7 us [flash_attn_ext_f16<128,128,2,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 416.7/415.6 us [flash_attn_ext_f16<128,128,2,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 0.880 0.882
+   hs128 q4_0 kv=250112 q=2: ours 368.1/367.9 us [flash_attn_ext_f16<128,128,2,4,false,false,false,q4_0,q4_0,false,false> +fixup] vs theirs 415.9/415.9 us [flash_attn_ext_f16<128,128,2,4,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 0.885 0.885
+   hs128 q8_0 kv=8192 q=1: ours 19.0/19.0 us [flash_attn_ext_f16<128,128,2,4,false,false,false,q8_0,q8_0,false,false> +fixup] vs theirs 20.9/21.1 us [flash_attn_ext_f16<128,128,2,4,false,false,false,f16,f16,1,1> +fixup]; ours/theirs 0.909 0.900
+   hs128 q8_0 kv=8192 q=2: ours 19.2/19.3 us [flash_attn_ext_f16<128,128,2,4,false,false,false,q8_0,q8_0,false,false> +fixup] vs theirs 21.3/21.1 us [flash_attn_ext_f16<128,128,2,4,false,false,false,f16,f16,1,1> +fixup]; ours/theirs 0.901 0.915
+   hs256 q4_0 kv=131072 q=1: ours 237.0/236.2 us [flash_attn_ext_f16<256,256,1,8,false,false,false,q4_0,q4_0,true,false> +fixup] vs theirs 251.6/251.6 us [flash_attn_ext_f16<256,256,1,8,false,false,false,f16,f16,2,2> +fixup]; ours/theirs 0.942 0.939
+   hs128 q8_0 kv=8192 q=64: ours 69.1/69.0 us [flash_attn_ext_f16<128,128,16,4,false,false,false,q8_0,q8_0,false,false> +fixup] vs theirs 72.7/72.5 us [flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,1,1> +fixup]; ours/theirs 0.950 0.952
+-- within 5% / passes disagree / incomplete: 59 shapes
+   hs256 q8_0 kv=8192 q=2: ours/theirs 0.966 0.963 (within_5pct)
+   hs256 q8_0 kv=8192 q=4: ours/theirs 0.968 0.979 (within_5pct)
+   hs256 q8_0 kv=8192 q=16: ours/theirs 1.041 0.978 (within_5pct)
+   hs256 q8_0 kv=8192 q=64: ours/theirs 0.989 0.976 (within_5pct)
+   hs256 q8_0 kv=32768 q=2: ours/theirs 0.956 0.965 (within_5pct)
+   hs256 q8_0 kv=32768 q=4: ours/theirs 0.981 0.983 (within_5pct)
+   hs256 q8_0 kv=32768 q=16: ours/theirs 1.027 1.017 (within_5pct)
+   hs256 q8_0 kv=32768 q=64: ours/theirs 0.989 0.983 (within_5pct)
+   hs256 q8_0 kv=65536 q=1: ours/theirs 1.020 1.019 (within_5pct)
+   hs256 q8_0 kv=65536 q=2: ours/theirs 0.999 0.998 (within_5pct)
+   hs256 q8_0 kv=65536 q=4: ours/theirs 0.952 0.993 (passes_disagree)
+   hs256 q8_0 kv=65536 q=16: ours/theirs 1.019 1.008 (within_5pct)
+   hs256 q8_0 kv=65536 q=64: ours/theirs 0.992 0.983 (within_5pct)
+   hs256 q8_0 kv=131072 q=1: ours/theirs 1.004 1.008 (within_5pct)
+   hs256 q8_0 kv=131072 q=2: ours/theirs 1.002 1.001 (within_5pct)
+   hs256 q8_0 kv=131072 q=4: ours/theirs 0.998 0.998 (within_5pct)
+   hs256 q8_0 kv=131072 q=16: ours/theirs 0.994 0.996 (within_5pct)
+   hs256 q8_0 kv=131072 q=64: ours/theirs 0.987 0.984 (within_5pct)
+   hs256 q8_0 kv=250112 q=1: ours/theirs 1.008 1.007 (within_5pct)
+   hs256 q8_0 kv=250112 q=2: ours/theirs 1.001 1.001 (within_5pct)
+   hs256 q8_0 kv=250112 q=4: ours/theirs 0.996 0.996 (within_5pct)
+   hs256 q8_0 kv=250112 q=16: ours/theirs 0.999 0.999 (within_5pct)
+   hs256 q8_0 kv=250112 q=64: ours/theirs 0.984 0.982 (within_5pct)
+   hs256 q4_0 kv=8192 q=1: ours/theirs 1.092 1.031 (passes_disagree)
+   hs256 q4_0 kv=8192 q=4: ours/theirs 1.010 1.024 (within_5pct)
+   hs256 q4_0 kv=8192 q=16: ours/theirs 1.050 1.030 (passes_disagree)
+   hs256 q4_0 kv=32768 q=4: ours/theirs 1.057 1.033 (passes_disagree)
+   hs256 q4_0 kv=65536 q=2: ours/theirs 1.024 1.023 (within_5pct)
+   hs256 q4_0 kv=65536 q=4: ours/theirs 1.023 1.020 (within_5pct)
+   hs256 q4_0 kv=131072 q=2: ours/theirs 0.975 0.980 (within_5pct)
+   hs256 q4_0 kv=131072 q=4: ours/theirs 0.996 0.998 (within_5pct)
+   hs256 q4_0 kv=250112 q=2: ours/theirs 1.025 1.021 (within_5pct)
+   hs256 q4_0 kv=250112 q=4: ours/theirs 1.046 1.048 (within_5pct)
+   hs128 q8_0 kv=8192 q=4: ours/theirs 0.946 0.967 (passes_disagree)
+   hs128 q8_0 kv=8192 q=16: ours/theirs 1.010 0.997 (within_5pct)
+   hs128 q8_0 kv=32768 q=4: ours/theirs 0.968 0.966 (within_5pct)
+   hs128 q8_0 kv=32768 q=64: ours/theirs 1.009 1.011 (within_5pct)
+   hs128 q8_0 kv=65536 q=1: ours/theirs 1.021 1.022 (within_5pct)
+   hs128 q8_0 kv=65536 q=2: ours/theirs 1.021 1.019 (within_5pct)
+   hs128 q8_0 kv=65536 q=4: ours/theirs 0.995 1.002 (within_5pct)
+   hs128 q8_0 kv=65536 q=16: ours/theirs 1.036 1.036 (within_5pct)
+   hs128 q8_0 kv=65536 q=64: ours/theirs 0.984 0.983 (within_5pct)
+   hs128 q8_0 kv=131072 q=1: ours/theirs 1.012 1.011 (within_5pct)
+   hs128 q8_0 kv=131072 q=2: ours/theirs 1.011 1.012 (within_5pct)
+   hs128 q8_0 kv=131072 q=4: ours/theirs 0.996 0.997 (within_5pct)
+   hs128 q8_0 kv=131072 q=16: ours/theirs 1.022 1.021 (within_5pct)
+   hs128 q8_0 kv=131072 q=64: ours/theirs 0.992 0.990 (within_5pct)
+   hs128 q8_0 kv=250112 q=1: ours/theirs 1.008 1.006 (within_5pct)
+   hs128 q8_0 kv=250112 q=2: ours/theirs 1.006 1.006 (within_5pct)
+   hs128 q8_0 kv=250112 q=4: ours/theirs 1.001 0.998 (within_5pct)
+   hs128 q8_0 kv=250112 q=16: ours/theirs 1.023 1.023 (within_5pct)
+   hs128 q8_0 kv=250112 q=64: ours/theirs 0.988 0.989 (within_5pct)
+   hs128 q4_0 kv=8192 q=1: ours/theirs 1.022 1.027 (within_5pct)
+   hs128 q4_0 kv=8192 q=2: ours/theirs 1.035 1.035 (within_5pct)
+   hs128 q4_0 kv=8192 q=4: ours/theirs 1.059 1.050 (passes_disagree)
+   hs128 q4_0 kv=32768 q=4: ours/theirs 1.008 1.010 (within_5pct)
+   hs128 q4_0 kv=131072 q=1: ours/theirs 1.005 1.008 (within_5pct)
+   hs128 q4_0 kv=131072 q=2: ours/theirs 1.016 1.017 (within_5pct)
+   hs128 q4_0 kv=131072 q=4: ours/theirs 1.029 1.029 (within_5pct)
+-- by head size / type / queries: verdict counts over the KV sizes and geomean ours_q4r_rr/theirs (both passes)
+   hs256 q8_0 q=1: {'ours_faster': 2, 'within_5pct': 3} geomean 0.917
+   hs256 q8_0 q=2: {'within_5pct': 5} geomean 0.985
+   hs256 q8_0 q=4: {'within_5pct': 4, 'passes_disagree': 1} geomean 0.984
+   hs256 q8_0 q=16: {'within_5pct': 5} geomean 1.008
+   hs256 q8_0 q=64: {'within_5pct': 5} geomean 0.985
+   hs256 q4_0 q=1: {'passes_disagree': 1, 'ours_faster': 4} geomean 0.861
+   hs256 q4_0 q=2: {'theirs_faster': 2, 'within_5pct': 3} geomean 1.036
+   hs256 q4_0 q=4: {'within_5pct': 4, 'passes_disagree': 1} geomean 1.025
+   hs256 q4_0 q=16: {'passes_disagree': 1, 'theirs_faster': 4} geomean 1.104
+   hs256 q4_0 q=64: {'theirs_faster': 5} geomean 1.148
+   hs128 q8_0 q=1: {'ours_faster': 2, 'within_5pct': 3} geomean 0.930
+   hs128 q8_0 q=2: {'ours_faster': 2, 'within_5pct': 3} geomean 0.928
+   hs128 q8_0 q=4: {'passes_disagree': 1, 'within_5pct': 4} geomean 0.983
+   hs128 q8_0 q=16: {'within_5pct': 4, 'theirs_faster': 1} geomean 1.031
+   hs128 q8_0 q=64: {'ours_faster': 1, 'within_5pct': 4} geomean 0.985
+   hs128 q4_0 q=1: {'within_5pct': 2, 'ours_faster': 3} geomean 0.902
+   hs128 q4_0 q=2: {'within_5pct': 2, 'ours_faster': 3} geomean 0.904
+   hs128 q4_0 q=4: {'passes_disagree': 1, 'within_5pct': 2, 'theirs_faster': 2} geomean 1.072
+   hs128 q4_0 q=16: {'theirs_faster': 5} geomean 1.121
+   hs128 q4_0 q=64: {'theirs_faster': 5} geomean 1.111
+ours reroute only vs theirs: {'ours_faster': 16, 'passes_disagree': 6, 'within_5pct': 52, 'theirs_faster': 26} over 100 shapes; geometric mean of time ours/theirs: pass 1 1.0432, pass 2 1.0431, both 1.0432
+ours DEFAULT vs theirs: {'theirs_faster': 63, 'passes_disagree': 6, 'within_5pct': 31} over 100 shapes; geometric mean of time ours/theirs: pass 1 1.4408, pass 2 1.4385, both 1.4397
+
+== RATIOS (geometric mean over the shapes that have the cells, per pass) ==
+   ours_def/ctl             pass 1: n=100 geomean 0.5959 min 0.1265 max 1.0935
+   ours_def/ctl             pass 2: n=100 geomean 0.5953 min 0.1264 max 1.0135
+   ours_rr/ctl              pass 1: n=100 geomean 0.4314 min 0.1263 max 1.0003
+   ours_rr/ctl              pass 2: n=100 geomean 0.4317 min 0.1269 max 1.0017
+   ours_q4r_rr/ctl          pass 1: n=100 geomean 0.4129 min 0.1263 max 1.0217
+   ours_q4r_rr/ctl          pass 2: n=100 geomean 0.4127 min 0.1261 max 1.0174
+   ours_off/ctl             pass 1: n=100 geomean 1.0027 min 0.9766 max 1.2062
+   ours_off/ctl             pass 2: n=100 geomean 1.0007 min 0.9783 max 1.0210
+   theirs_on/ctl            pass 1: n=100 geomean 0.4136 min 0.1304 max 1.0202
+   theirs_on/ctl            pass 2: n=100 geomean 0.4138 min 0.1306 max 1.0139
+   ours_def/theirs_on       pass 1: n=100 geomean 1.4408 min 0.9412 max 3.6786
+   ours_def/theirs_on       pass 2: n=100 geomean 1.4385 min 0.9509 max 3.6711
+   ours_rr/theirs_on        pass 1: n=100 geomean 1.0432 min 0.7208 max 2.9494
+   ours_rr/theirs_on        pass 2: n=100 geomean 1.0431 min 0.7331 max 2.9527
+   ours_q4r_rr/theirs_on    pass 1: n=100 geomean 0.9984 min 0.7226 max 1.1737
+   ours_q4r_rr/theirs_on    pass 2: n=100 geomean 0.9974 min 0.7240 max 1.1798
+   ours_q4r_rr/ours_def     pass 1: n=100 geomean 0.6929 min 0.2636 max 1.0602
+   ours_q4r_rr/ours_def     pass 2: n=100 geomean 0.6933 min 0.2627 max 1.0295
+   ours_rr/ours_def         pass 1: n=100 geomean 0.7240 min 0.2629 max 1.0221
+   ours_rr/ours_def         pass 2: n=100 geomean 0.7251 min 0.2627 max 1.0229
+   ours_q4r_rr/ours_rr      pass 1: n=100 geomean 0.9571 min 0.3827 max 1.0646
+   ours_q4r_rr/ours_rr      pass 2: n=100 geomean 0.9562 min 0.3827 max 1.0265
+
+== KERNELS (distinct labels per arm with shape counts; from the cudaLaunchKernel entry point, resolved in the loaded libggml-cuda) ==
+-- ours_def: 17 distinct
+    10  flash_attn_ext_f16<256,256,8,8,false,false,false,q8_0,q8_0,true,false> +fixup
+    10  flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup
+    10  flash_attn_ext_f16<128,128,16,4,false,false,false,q8_0,q8_0,false,false> +fixup
+    10  flash_attn_ext_f16<128,128,16,4,false,false,false,q4_0,q4_0,false,false> +fixup
+     5  flash_attn_ext_vec<256,1,q8_0,q8_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_vec<256,2,q8_0,q8_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_f16<256,256,4,8,false,false,false,q8_0,q8_0,true,false> +fixup
+     5  flash_attn_ext_vec<256,1,q4_0,q4_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_vec<256,2,q4_0,q4_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_vec<128,1,q8_0,q8_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_vec<128,2,q8_0,q8_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_f16<128,128,4,4,false,false,false,q8_0,q8_0,false,false> +fixup
+     5  flash_attn_ext_vec<128,1,q4_0,q4_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_vec<128,2,q4_0,q4_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_f16<128,128,4,4,false,false,false,q4_0,q4_0,false,false> +fixup
+     3  flash_attn_ext_f16<256,256,4,8,false,false,false,q4_0,q4_0,true,false> +fixup
+     2  flash_attn_ext_f16<256,256,4,8,false,false,false,q4_0,q4_0,false,false> +fixup
+-- ours_rr: 17 distinct
+    10  flash_attn_ext_f16<256,256,8,8,false,false,false,q8_0,q8_0,true,false> +fixup
+    10  flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup
+    10  flash_attn_ext_f16<128,128,2,4,false,false,false,q8_0,q8_0,false,false> +fixup
+    10  flash_attn_ext_f16<128,128,16,4,false,false,false,q8_0,q8_0,false,false> +fixup
+    10  flash_attn_ext_f16<128,128,2,4,false,false,false,q4_0,q4_0,false,false> +fixup
+    10  flash_attn_ext_f16<128,128,16,4,false,false,false,q4_0,q4_0,false,false> +fixup
+     5  flash_attn_ext_f16<256,256,1,8,false,false,false,q8_0,q8_0,true,false> +fixup
+     5  flash_attn_ext_f16<256,256,2,8,false,false,false,q8_0,q8_0,true,false> +fixup
+     5  flash_attn_ext_f16<256,256,4,8,false,false,false,q8_0,q8_0,true,false> +fixup
+     5  flash_attn_ext_f16<128,128,4,4,false,false,false,q8_0,q8_0,false,false> +fixup
+     5  flash_attn_ext_f16<128,128,4,4,false,false,false,q4_0,q4_0,false,false> +fixup
+     3  flash_attn_ext_f16<256,256,1,8,false,false,false,q4_0,q4_0,true,false> +fixup
+     3  flash_attn_ext_f16<256,256,2,8,false,false,false,q4_0,q4_0,true,false> +fixup
+     3  flash_attn_ext_f16<256,256,4,8,false,false,false,q4_0,q4_0,true,false> +fixup
+     2  flash_attn_ext_f16<256,256,1,8,false,false,false,q4_0,q4_0,false,false> +fixup
+     2  flash_attn_ext_f16<256,256,2,8,false,false,false,q4_0,q4_0,false,false> +fixup
+     2  flash_attn_ext_f16<256,256,4,8,false,false,false,q4_0,q4_0,false,false> +fixup
+-- ours_q4r_rr: 18 distinct
+    10  flash_attn_ext_f16<256,256,8,8,false,false,false,q8_0,q8_0,true,false> +fixup
+    10  flash_attn_ext_f16<128,128,2,4,false,false,false,q8_0,q8_0,false,false> +fixup
+    10  flash_attn_ext_f16<128,128,16,4,false,false,false,q8_0,q8_0,false,false> +fixup
+    10  flash_attn_ext_f16<128,128,2,4,false,false,false,q4_0,q4_0,false,false> +fixup
+    10  flash_attn_ext_f16<128,128,16,4,false,false,false,q4_0,q4_0,false,false> +fixup
+     6  flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,true,false> +fixup
+     5  flash_attn_ext_f16<256,256,1,8,false,false,false,q8_0,q8_0,true,false> +fixup
+     5  flash_attn_ext_f16<256,256,2,8,false,false,false,q8_0,q8_0,true,false> +fixup
+     5  flash_attn_ext_f16<256,256,4,8,false,false,false,q8_0,q8_0,true,false> +fixup
+     5  flash_attn_ext_f16<128,128,4,4,false,false,false,q8_0,q8_0,false,false> +fixup
+     5  flash_attn_ext_f16<128,128,4,4,false,false,false,q4_0,q4_0,false,false> +fixup
+     4  flash_attn_ext_f16<256,256,8,8,false,false,false,q4_0,q4_0,false,false> +fixup
+     3  flash_attn_ext_f16<256,256,1,8,false,false,false,q4_0,q4_0,true,false> +fixup
+     3  flash_attn_ext_f16<256,256,2,8,false,false,false,q4_0,q4_0,true,false> +fixup
+     3  flash_attn_ext_f16<256,256,4,8,false,false,false,q4_0,q4_0,true,false> +fixup
+     2  flash_attn_ext_f16<256,256,1,8,false,false,false,q4_0,q4_0,false,false> +fixup
+     2  flash_attn_ext_f16<256,256,2,8,false,false,false,q4_0,q4_0,false,false> +fixup
+     2  flash_attn_ext_f16<256,256,4,8,false,false,false,q4_0,q4_0,false,false> +fixup
+-- ours_off: 16 distinct
+    10  flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,false,false> +dequantize_block_q8_0_f16+fixup
+    10  flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup
+    10  flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,false,false> +dequantize_block_q8_0_f16+fixup
+    10  flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup
+     5  flash_attn_ext_vec<256,1,q8_0,q8_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_vec<256,2,q8_0,q8_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_f16<256,256,4,8,false,false,false,f16,f16,false,false> +dequantize_block_q8_0_f16+fixup
+     5  flash_attn_ext_vec<256,1,q4_0,q4_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_vec<256,2,q4_0,q4_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_f16<256,256,4,8,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup
+     5  flash_attn_ext_vec<128,1,q8_0,q8_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_vec<128,2,q8_0,q8_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_f16<128,128,4,4,false,false,false,f16,f16,false,false> +dequantize_block_q8_0_f16+fixup
+     5  flash_attn_ext_vec<128,1,q4_0,q4_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_vec<128,2,q4_0,q4_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_f16<128,128,4,4,false,false,false,f16,f16,false,false> +dequantize_block_q4_0+fixup
+-- ctl: 16 distinct
+    10  flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16> +dequantize_block_q8_0_f16+fixup
+    10  flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16> +dequantize_block_q4_0+fixup
+    10  flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16> +dequantize_block_q8_0_f16+fixup
+    10  flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16> +dequantize_block_q4_0+fixup
+     5  flash_attn_ext_vec<256,1,q8_0,q8_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_vec<256,2,q8_0,q8_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_f16<256,256,4,8,false,false,false,f16,f16> +dequantize_block_q8_0_f16+fixup
+     5  flash_attn_ext_vec<256,1,q4_0,q4_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_vec<256,2,q4_0,q4_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_f16<256,256,4,8,false,false,false,f16,f16> +dequantize_block_q4_0+fixup
+     5  flash_attn_ext_vec<128,1,q8_0,q8_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_vec<128,2,q8_0,q8_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_f16<128,128,4,4,false,false,false,f16,f16> +dequantize_block_q8_0_f16+fixup
+     5  flash_attn_ext_vec<128,1,q4_0,q4_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_vec<128,2,q4_0,q4_0,false,false,false> +flash_attn_combine_results
+     5  flash_attn_ext_f16<128,128,4,4,false,false,false,f16,f16> +dequantize_block_q4_0+fixup
+-- theirs_on: 14 distinct
+    10  flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,1,1> +fixup
+    10  flash_attn_ext_f16<256,256,8,8,false,false,false,f16,f16,2,2> +fixup
+    10  flash_attn_ext_f16<128,128,2,4,false,false,false,f16,f16,1,1> +fixup
+    10  flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,1,1> +fixup
+    10  flash_attn_ext_f16<128,128,2,4,false,false,false,f16,f16,2,2> +fixup
+    10  flash_attn_ext_f16<128,128,16,4,false,false,false,f16,f16,2,2> +fixup
+     5  flash_attn_ext_f16<256,256,1,8,false,false,false,f16,f16,1,1> +fixup
+     5  flash_attn_ext_f16<256,256,2,8,false,false,false,f16,f16,1,1> +fixup
+     5  flash_attn_ext_f16<256,256,4,8,false,false,false,f16,f16,1,1> +fixup
+     5  flash_attn_ext_f16<256,256,1,8,false,false,false,f16,f16,2,2> +fixup
+     5  flash_attn_ext_f16<256,256,2,8,false,false,false,f16,f16,2,2> +fixup
+     5  flash_attn_ext_f16<256,256,4,8,false,false,false,f16,f16,2,2> +fixup
+     5  flash_attn_ext_f16<128,128,4,4,false,false,false,f16,f16,1,1> +fixup
+     5  flash_attn_ext_f16<128,128,4,4,false,false,false,f16,f16,2,2> +fixup
+library of the launched kernels per arm (file name only): {('ours_def', 'libggml-cuda.so.1.1.1'): 420, ('theirs_on', 'libggml-cuda.so.1.1.1'): 400, ('ours_rr', 'libggml-cuda.so.1.1.1'): 420, ('ctl', 'libggml-cuda.so.1.1.1'): 520, ('ours_q4r_rr', 'libggml-cuda.so.1.1.1'): 400, ('ours_off', 'libggml-cuda.so.1.1.1'): 520}
+kernel label differs between passes for the same arm and shape: 0 []
+ours_off kernel label != ctl label (after dropping the trailing false,false template args of the patched tree): 40 [('hs256 q8_0 kv=8192 q=1', 'flash_attn_ext_vec<256,1,q8_0,q8_0,false,false,false> +flash_attn_combine_results', 'flash_attn_ext_vec<256,1,q8_0,q8_0,false,false,false> +flash_attn_combine_results'), ('hs256 q8_0 kv=8192 q=2', 'flash_attn_ext_vec<256,2,q8_0,q8_0,false,false,false> +flash_attn_combine_results', 'flash_attn_ext_vec<256,2,q8_0,q8_0,false,false,false> +flash_attn_combine_results'), ('hs256 q8_0 kv=32768 q=1', 'flash_attn_ext_vec<256,1,q8_0,q8_0,false,false,false> +flash_attn_combine_results', 'flash_attn_ext_vec<256,1,q8_0,q8_0,false,false,false> +flash_attn_combine_results'), ('hs256 q8_0 kv=32768 q=2', 'flash_attn_ext_vec<256,2,q8_0,q8_0,false,false,false> +flash_attn_combine_results', 'flash_attn_ext_vec<256,2,q8_0,q8_0,false,false,false> +flash_attn_combine_results')]
+
+== MEMORY at 250112 KV rows (peak nvidia-smi memory.used at 100 ms minus the idle floor of that pass {1: 1, 2: 1} MiB, max over the passes) ==
+shape	ours_def	ours_rr	ours_q4r_rr	ours_off	ctl	theirs_on
+hs256 q8_0 kv=250112 q=1	959	961	961	959	959	959
+hs256 q8_0 kv=250112 q=2	961	963	963	961	961	963
+hs256 q8_0 kv=250112 q=4	969	969	969	1947	1947	969
+hs256 q8_0 kv=250112 q=16	983	983	1374	1961	1961	983
+hs256 q8_0 kv=250112 q=64	1009	1009	1009	1985	1985	1009
+hs256 q4_0 kv=250112 q=1	715	717	717	715	715	715
+hs256 q4_0 kv=250112 q=2	715	717	717	715	715	717
+hs256 q4_0 kv=250112 q=4	725	725	725	1701	1701	725
+hs256 q4_0 kv=250112 q=16	1717	1717	739	1717	1717	739
+hs256 q4_0 kv=250112 q=64	1741	1741	765	1741	1741	765
+hs128 q8_0 kv=250112 q=1	959	959	959	959	959	959
+hs128 q8_0 kv=250112 q=2	961	961	961	961	961	961
+hs128 q8_0 kv=250112 q=4	963	963	963	1941	1941	963
+hs128 q8_0 kv=250112 q=16	975	975	975	1953	1953	975
+hs128 q8_0 kv=250112 q=64	999	999	999	1977	1977	999
+hs128 q4_0 kv=250112 q=1	715	715	715	715	715	715
+hs128 q4_0 kv=250112 q=2	715	715	715	715	715	715
+hs128 q4_0 kv=250112 q=4	719	719	719	1695	1695	719
+hs128 q4_0 kv=250112 q=16	731	731	731	1707	1707	731
+hs128 q4_0 kv=250112 q=64	755	755	755	1733	1733	755
+
+== AGREEMENT (first pass in which the arm ran; sha256 of the raw f32 output) ==
+def_vs_q4r_rr (ours_def vs ours_q4r_rr): bit-identical in 60 of 100 shapes
+   not identical: NMSE max 1.105e-05 median 6.152e-06 min 1.860e-06; by (head,type,queries): {(128, 'q4_0', 1): 5, (128, 'q4_0', 2): 5, (256, 'q4_0', 2): 5, (256, 'q4_0', 1): 5, (128, 'q8_0', 2): 5, (128, 'q8_0', 1): 5, (256, 'q8_0', 2): 5, (256, 'q8_0', 1): 5}
+   hs128 q4_0 kv=250112 q=1: nmse 1.105e-05, 4096 elems differ, max abs diff 1.785e-05
+   hs128 q4_0 kv=250112 q=2: nmse 1.066e-05, 8192 elems differ, max abs diff 1.996e-05
+   hs256 q4_0 kv=250112 q=2: nmse 1.063e-05, 12288 elems differ, max abs diff 1.880e-05
+   hs128 q4_0 kv=131072 q=1: nmse 9.042e-06, 4096 elems differ, max abs diff 2.207e-05
+   hs128 q4_0 kv=131072 q=2: nmse 8.676e-06, 8192 elems differ, max abs diff 2.253e-05
+rr_vs_q4r_rr (ours_rr vs ours_q4r_rr): bit-identical in 100 of 100 shapes
+def_vs_rr (ours_def vs ours_rr): bit-identical in 60 of 100 shapes
+   not identical: NMSE max 1.105e-05 median 6.152e-06 min 1.860e-06; by (head,type,queries): {(128, 'q4_0', 1): 5, (128, 'q4_0', 2): 5, (256, 'q4_0', 2): 5, (256, 'q4_0', 1): 5, (128, 'q8_0', 2): 5, (128, 'q8_0', 1): 5, (256, 'q8_0', 2): 5, (256, 'q8_0', 1): 5}
+   hs128 q4_0 kv=250112 q=1: nmse 1.105e-05, 4096 elems differ, max abs diff 1.785e-05
+   hs128 q4_0 kv=250112 q=2: nmse 1.066e-05, 8192 elems differ, max abs diff 1.996e-05
+   hs256 q4_0 kv=250112 q=2: nmse 1.063e-05, 12288 elems differ, max abs diff 1.880e-05
+   hs128 q4_0 kv=131072 q=1: nmse 9.042e-06, 4096 elems differ, max abs diff 2.207e-05
+   hs128 q4_0 kv=131072 q=2: nmse 8.676e-06, 8192 elems differ, max abs diff 2.253e-05
+q4r_rr_vs_theirs (ours_q4r_rr vs theirs_on): bit-identical in 70 of 100 shapes
+   not identical: NMSE max 1.040e-05 median 2.494e-06 min 2.394e-07; by (head,type,queries): {(128, 'q4_0', 1): 5, (128, 'q8_0', 2): 5, (128, 'q4_0', 2): 5, (128, 'q8_0', 1): 5, (256, 'q4_0', 1): 5, (256, 'q8_0', 1): 5}
+   hs128 q4_0 kv=250112 q=1: nmse 1.040e-05, 4096 elems differ, max abs diff 1.417e-05
+   hs128 q8_0 kv=250112 q=2: nmse 1.017e-05, 8192 elems differ, max abs diff 1.478e-05
+   hs128 q4_0 kv=250112 q=2: nmse 1.017e-05, 8192 elems differ, max abs diff 1.620e-05
+   hs128 q8_0 kv=250112 q=1: nmse 9.974e-06, 4096 elems differ, max abs diff 1.478e-05
+   hs128 q4_0 kv=131072 q=1: nmse 5.609e-06, 4096 elems differ, max abs diff 1.615e-05
+def_vs_theirs (ours_def vs theirs_on): bit-identical in 60 of 100 shapes
+   not identical: NMSE max 1.639e-05 median 6.803e-06 min 1.890e-06; by (head,type,queries): {(128, 'q4_0', 1): 5, (128, 'q4_0', 2): 5, (128, 'q8_0', 2): 5, (128, 'q8_0', 1): 5, (256, 'q4_0', 1): 5, (256, 'q4_0', 2): 5, (256, 'q8_0', 2): 5, (256, 'q8_0', 1): 5}
+   hs128 q4_0 kv=250112 q=1: nmse 1.639e-05, 4096 elems differ, max abs diff 2.198e-05
+   hs128 q4_0 kv=250112 q=2: nmse 1.613e-05, 8192 elems differ, max abs diff 1.868e-05
+   hs128 q8_0 kv=250112 q=2: nmse 1.227e-05, 8192 elems differ, max abs diff 1.878e-05
+   hs128 q8_0 kv=250112 q=1: nmse 1.179e-05, 4096 elems differ, max abs diff 1.494e-05
+   hs128 q4_0 kv=131072 q=1: nmse 1.178e-05, 4096 elems differ, max abs diff 2.300e-05
+def_vs_ctl (ours_def vs ctl): bit-identical in 100 of 100 shapes
+off_vs_ctl (ours_off vs ctl): bit-identical in 100 of 100 shapes
+def_vs_off (ours_def vs ours_off): bit-identical in 100 of 100 shapes
+theirs_vs_ctl (theirs_on vs ctl): bit-identical in 60 of 100 shapes
+   not identical: NMSE max 1.639e-05 median 6.803e-06 min 1.890e-06; by (head,type,queries): {(128, 'q4_0', 1): 5, (128, 'q4_0', 2): 5, (128, 'q8_0', 2): 5, (128, 'q8_0', 1): 5, (256, 'q4_0', 1): 5, (256, 'q4_0', 2): 5, (256, 'q8_0', 2): 5, (256, 'q8_0', 1): 5}
+   hs128 q4_0 kv=250112 q=1: nmse 1.639e-05, 4096 elems differ, max abs diff 2.198e-05
+   hs128 q4_0 kv=250112 q=2: nmse 1.613e-05, 8192 elems differ, max abs diff 1.868e-05
+   hs128 q8_0 kv=250112 q=2: nmse 1.227e-05, 8192 elems differ, max abs diff 1.878e-05
+   hs128 q8_0 kv=250112 q=1: nmse 1.179e-05, 4096 elems differ, max abs diff 1.494e-05
+   hs128 q4_0 kv=131072 q=1: nmse 1.178e-05, 4096 elems differ, max abs diff 2.300e-05
+def_vs_q4r_rr restricted to shapes where both arms launch the SAME kernel: identical in 50 of 50 (must be all); not identical: []
+   shapes where the kernels DIFFER: 50, identical output in 10; NMSE of the others max 1.105e-05
+rr_vs_q4r_rr restricted to shapes where both arms launch the SAME kernel: identical in 90 of 90 (must be all); not identical: []
+   shapes where the kernels DIFFER: 10, identical output in 10; NMSE of the others max 0
+NMSE vs double-precision reference at 1 query (per arm: min / median / max over 20 shapes):
+   ours_def     1.487e-06 / 5.331e-06 / 5.988e-06
+   ours_rr      2.049e-07 / 1.445e-06 / 5.658e-06
+   ours_q4r_rr  2.049e-07 / 1.445e-06 / 5.658e-06
+   ours_off     1.487e-06 / 5.331e-06 / 5.988e-06
+   ctl          1.487e-06 / 5.331e-06 / 5.988e-06
+   theirs_on    3.016e-07 / 2.647e-06 / 1.094e-05
+per shape NMSE vs ref (1 query): shape	ours_def	ours_rr	ours_q4r_rr	ours_off	ctl	theirs_on
+   hs256 q8_0 kv=8192 q=1	1.650e-06	2.049e-07	2.049e-07	1.650e-06	1.650e-06	3.092e-07
+   hs256 q8_0 kv=32768 q=1	1.640e-06	5.136e-07	5.136e-07	1.640e-06	1.640e-06	8.917e-07
+   hs256 q8_0 kv=65536 q=1	1.581e-06	8.476e-07	8.476e-07	1.581e-06	1.581e-06	1.585e-06
+   hs256 q8_0 kv=131072 q=1	1.563e-06	1.617e-06	1.617e-06	1.563e-06	1.563e-06	3.033e-06
+   hs256 q8_0 kv=250112 q=1	1.516e-06	2.799e-06	2.799e-06	1.516e-06	1.516e-06	5.314e-06
+   hs256 q4_0 kv=8192 q=1	5.951e-06	2.080e-07	2.080e-07	5.951e-06	5.951e-06	3.016e-07
+   hs256 q4_0 kv=32768 q=1	5.867e-06	5.225e-07	5.225e-07	5.867e-06	5.867e-06	9.018e-07
+   hs256 q4_0 kv=65536 q=1	5.907e-06	8.613e-07	8.613e-07	5.907e-06	5.907e-06	1.604e-06
+   hs256 q4_0 kv=131072 q=1	5.934e-06	1.584e-06	1.584e-06	5.934e-06	5.934e-06	2.906e-06
+   hs256 q4_0 kv=250112 q=1	5.594e-06	2.783e-06	2.783e-06	5.594e-06	5.594e-06	5.339e-06
+   hs128 q8_0 kv=8192 q=1	1.534e-06	3.218e-07	3.218e-07	1.534e-06	1.534e-06	5.064e-07
+   hs128 q8_0 kv=32768 q=1	1.607e-06	8.972e-07	8.972e-07	1.607e-06	1.607e-06	1.586e-06
+   hs128 q8_0 kv=65536 q=1	1.487e-06	1.445e-06	1.445e-06	1.487e-06	1.487e-06	2.647e-06
+   hs128 q8_0 kv=131072 q=1	1.599e-06	2.941e-06	2.941e-06	1.599e-06	1.599e-06	5.721e-06
+   hs128 q8_0 kv=250112 q=1	1.493e-06	5.558e-06	5.558e-06	1.493e-06	1.493e-06	1.041e-05
+   hs128 q4_0 kv=8192 q=1	5.708e-06	3.030e-07	3.030e-07	5.708e-06	5.708e-06	4.924e-07
+   hs128 q4_0 kv=32768 q=1	5.988e-06	8.657e-07	8.657e-07	5.988e-06	5.988e-06	1.636e-06
+   hs128 q4_0 kv=65536 q=1	5.331e-06	1.490e-06	1.490e-06	5.331e-06	5.331e-06	2.661e-06
+   hs128 q4_0 kv=131072 q=1	5.952e-06	3.083e-06	3.083e-06	5.952e-06	5.952e-06	5.980e-06
+   hs128 q4_0 kv=250112 q=1	5.652e-06	5.658e-06	5.658e-06	5.652e-06	5.652e-06	1.094e-05
+output differs between passes (same arm, same shape): 0 shapes []
+output differs between first and last compute inside one process: 0 shapes []
+K/V input hashes equal across all arms: 100 of 100 shapes

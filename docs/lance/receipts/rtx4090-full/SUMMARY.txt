@@ -1,0 +1,92 @@
+pod-full SUMMARY (numbers from verdict.txt, model-summary*.txt, quality.tsv; times UTC 2026-12-03)
+
+PHASE 1 -- kernel level, RTX 4090, 100 shapes x 6 arms x 2 passes = 1200 runs, 0 failed, 00:46:41Z-01:08:15Z, nothing else running.
+Ratios are TIME a/b (below 1 = a faster), pass 1 / pass 2.
+
+A. Correctness (test-backend-ops test -o FLASH_ATTN_EXT -b CUDA0, OURS): 4660/4660 passed, 2/2 backends, 0 FAIL lines in each of the 7 arms
+   (default; REROUTE_VEC=1; Q8_MMA=0 Q4_MMA=0; KV_STAGING=0; Q4_MMA_MAX_QUERIES=128; Q4_MMA_MAX_QUERIES=128 + REROUTE_VEC=1; Q8_MMA_MAX_QUERIES=512).
+   The 7 arms ran in parallel on the one GPU beside the server builds (wall 896-898 s each).
+
+C1. Raising the q4_0 cap (Q4_MMA_MAX_QUERIES=128) changes the kernel in 10 shapes: head 256, q4_0, 16 and 64 queries (5 KV sizes each).
+    It removes most of the deficit against THEIRS but not all of it. ours-raised/theirs (before -> after):
+      16 queries: kv 8192 1.55/1.52 -> 1.05/1.03; 32768 2.76/2.75 -> 1.14/1.13; 65536 2.84/2.83 -> 1.11/1.11; 131072 2.89/2.91 -> 1.11/1.11;
+                  250112 2.95/2.95 -> 1.14/1.13.  Geomean 2.524 -> 1.104.
+      64 queries: kv 8192 1.12/1.12 -> 1.14/1.14; 32768 1.25/1.25 -> 1.16/1.15; 65536 1.24/1.25 -> 1.14/1.14; 131072 1.25/1.26 -> 1.15/1.15;
+                  250112 1.27/1.26 -> 1.16/1.16.  Geomean 1.224 -> 1.148.
+    THEIRS is still 3-16% faster than ours-raised in all 10 of these shapes.
+    Raised cap vs the conversion route it replaces (ours_raised/ours_def): 16 queries 0.38-0.68 (geomean 0.438); 64 queries 0.91-0.93 at
+    kv >= 32768, and 1.017/1.022 at kv 8192 -- the one shape where the raised cap is SLOWER, by about 2% (no shape slower by more than 5%).
+    Head 128: the cap was already 64, nothing changes (ratio 0.999 / 1.000).
+    Memory at 250112 rows, head 256 q4_0: 16 queries 1717 -> 739 MiB, 64 queries 1741 -> 765 MiB (no conversion buffer).
+    Output of the raised-cap kernel in those 10 shapes is bit-identical to the conversion route's output.
+
+C2. With REROUTE_VEC off (the default), the 40 shapes with 1-2 queries launch the vec kernel, the same as CONTROL, and the output is
+    bit-identical to CONTROL in 40 of 40.  ours_def/ctl geomean 1.001 (39 within 5%, 1 where the passes disagree: 1.094/1.002).
+    Against THEIRS the default LOSES all 40 shapes: ours_def/theirs geomean 2.086, range 1.34-3.68 (theirs uses its fused MMA kernel there).
+    Against our own reroute: ours_def/ours_rr geomean 2.24 over the 40 shapes (1.31-3.81). That is what the default gives up.
+    With the reroute on: ours_rr/ctl geomean 0.447; ours_rr/theirs geomean 0.932 (ours faster by >5% in 16, theirs in 2, within 5% 19, passes disagree 3).
+    NMSE vs the double-precision reference at 1 query (20 shapes, min/median/max): default = control 1.5e-06/5.3e-06/6.0e-06;
+    reroute 2.0e-07/1.4e-06/5.7e-06; theirs 3.0e-07/2.6e-06/1.1e-05.
+
+C3. Head to head, best configuration of ours (cap raised + reroute) vs THEIRS, 100 shapes, >5% in both passes:
+      ours faster 17, theirs faster 24, within 5% 53, passes disagree 6.  Geometric mean of time ours/theirs 0.998 (pass 1 0.9984, pass 2 0.9974).
+    Ours' 17: 16 shapes with 1-2 queries (head 256: 1 query only; head 128: 1 and 2 queries) and one head-128 q8_0 64-query shape.
+    Theirs' 24: q4_0 with 16 and 64 queries (19 of 20 shapes over both head sizes, 10-18%), 2 head-128 q4_0 4-query shapes, 2 head-256 q4_0
+    2-query shapes, 1 head-128 q8_0 16-query shape.
+    For reference: reroute without the raised cap 16 / 26 / 52 / 6, geomean 1.043; DEFAULT ours 0 / 63 / 31 / 6, geomean 1.440 (theirs faster).
+    Output: ours best vs theirs bit-identical in 70 of 100 shapes; the 30 others are 1-query shapes and head-128 2-query shapes, NMSE <= 1.0e-05.
+    ours_off, ours_def at 4+ queries and control: bit-identical (100/100 for off vs control and default vs control).
+
+PHASE 2 -- Qwen3.8 27B Q4_K_M, KV q4_0/q4_0, ctx 262144 (fits: 23338 MiB after load, peak 23781 MiB of 24564), MTP draft n-max 2, one RTX 4090
+generation t/s, two 400-token requests per cell (rep1 / rep2), speed-up of the mean over CONTROL:
+  prompt tokens   CONTROL          OURS default            OURS reroute            OURS reroute+cap128     THEIRS
+      64,211      56.17 / 56.38    73.00 / 73.30  x1.300   73.11 / 73.08  x1.299   73.25 / 73.32  x1.302   74.40 / 74.54  x1.323
+     128,415      44.41 / 44.40    69.16 / 69.17  x1.558   69.38 / 69.45  x1.563   69.27 / 69.32  x1.561   69.41 / 68.99  x1.559
+     192,623      35.07 / 35.03    61.99 / 61.87  x1.767   61.62 / 61.66  x1.759   61.51 / 61.74  x1.758   62.10 / 62.28  x1.774
+     248,805      31.32 / 31.39    59.87 / 59.90  x1.910   59.89 / 59.90  x1.910   59.79 / 60.08  x1.911   60.08 / 60.19  x1.918
+  prefill t/s (cold, per depth) 64K 1890-2004, 128K 1593-1637, 193K 1342-1398, 249K 1164-1228: every arm within -4% .. +6% of CONTROL, one run each.
+  Peak VRAM: control and ours 23388-23398 MiB (one control cell 23781), theirs 22406-22408 MiB (one prefill cell 22799): theirs needs about 980 MiB less.
+  GPU temperature peak during decode 63-80 C. MTP acceptance 0.5874 / 0.6225 / 0.5962 / 0.6466, the same in every arm.
+  Output: sha256 of the generated text is the same in ALL five arms at every depth, and rep1 == rep2 everywhere. So OURS default is byte-identical
+  to CONTROL, and the reroute changed nothing here either (neither text nor speed).
+HEADLINE: the largest generation speed-up of OURS over CONTROL is x1.91 (59.9 vs 31.35 t/s) at 248,805 prompt tokens in a 262,144 context, in
+  the DEFAULT mode. It is 1.9x, not 2.0x. THEIRS measures x1.918 at the same depth (60.1 t/s): equal within the repeat spread.
+  The reroute ("warp") mode adds nothing in this configuration.
+
+ADD-ON (not asked for): the same server without speculative decoding (plain single-token decode), two depths:
+      64,211      CONTROL 41.06 / 41.03   OURS default 40.96 / 40.96 x0.998   OURS reroute 45.18 / 45.26 x1.102   THEIRS 45.17 / 45.19 x1.101
+     248,805      CONTROL 27.00 / 27.02   OURS default 27.04 / 27.01 x1.001   OURS reroute 38.19 / 38.16 x1.413   THEIRS 35.96 / 36.05 x1.333
+  Here the default gives NO gain (it keeps the vec kernel), THEIRS is 1.10x / 1.33x faster than our default, and the reroute is what brings ours
+  to 1.10x / 1.41x. The reroute output differs from CONTROL at both depths (different text hash); THEIRS differs at 64K and matches at 249K.
+
+Quality (llama-perplexity, WikiText-2 test, -c 1024, 4 chunks = 2044 scored tokens; kernels verified by launch log, see quality.tsv)
+  run                         PPL                 vs f16 reference of CONTROL at the same batch: mean KLD / max KLD / same top-1
+  CONTROL f16      -b 1       6.5694 +/- 0.3570   (reference)
+  CONTROL q4_0     -b 1       6.5699 +/- 0.3571   0.002481 / 0.1627 / 97.80%     vec kernel
+  OURS default q4_0 -b 1      6.5699 +/- 0.3571   0.002481 / 0.1627 / 97.80%     vec kernel; logits byte-identical to CONTROL q4_0 (0 of 2044 rows differ)
+  OURS reroute q4_0 -b 1      6.5610 +/- 0.3560   0.002232 / 0.0486 / 98.29%     MMA kernel reading q4_0 directly; vs CONTROL q4_0: mean KLD 0.001837, max 0.2816, top-1 98.34%
+  CONTROL f16      -b 4       6.5704 +/- 0.3571   (reference)
+  CONTROL q4_0     -b 4       6.5655 +/- 0.3564   0.002165 / 0.0499 / 98.19%     conversion to f16 + MMA
+  OURS default q4_0 -b 4      6.5655 +/- 0.3564   0.002165 / 0.0499 / 98.19%     MMA direct; logits byte-identical to CONTROL q4_0
+  OURS reroute q4_0 -b 4      6.5655 +/- 0.3564   0.002165 / 0.0499 / 98.19%     logits byte-identical to OURS default
+  f16 -b 4 vs f16 -b 1 (batch size alone): mean KLD 0.000384, max 0.0093, top-1 99.07%.
+
+LIMITS
+ - One pod, one card, one model, one run. Each timing cell is 2 passes; each model cell is 2 requests in ONE server process (the second request
+   reuses the slot's prompt cache: cache_n = prompt - 1, 4 tokens re-evaluated). There is no second cold run per cell.
+ - The model was downloaded from the Ollama registry URL (public, no token, sha256 verified), not from Hugging Face.
+ - The launch logger (LD_PRELOAD) was loaded in every server and perplexity process, all arms alike. Its cost per kernel launch was not measured.
+ - The server launch log covers the whole process (load, prefill, decode, MTP draft context); which kernel ran in which request is not separated.
+   In the MTP runs CONTROL and OURS default did launch the vec kernel for 1 and 2 queries at some point, and OURS reroute did not, yet text and
+   speed are the same: how many of the decode steps are 1-2 query ops in MTP mode was not counted.
+ - "Reroute changes nothing with MTP" is shown for 400 tokens of one prompt per depth at temperature 0, by text hash; logits were not compared.
+ - The raised q4_0 cap has no route to matter in phase 2: decode ops have at most 4 queries and prefill batches exceed 128. The model arm
+   with the cap raised confirms that (same numbers); it is not evidence about the raised-cap kernel in a real model.
+ - Whether FLASH_ATTN_EXT contains a q4_0 case with head 256 and more than 4 queries was not checked; the evidence that the raised-cap kernel
+   is right at wide tiles is the timing harness (10 shapes bit-identical to the conversion route) plus 4660/4660 in both cap-raised arms.
+ - Quality is 4 chunks of 1024 tokens (2044 scored tokens): the PPL error bar (+/- 0.36) is far larger than any difference between the arms.
+ - Peak VRAM is nvidia-smi at 200 ms (100 ms in phase 1); shorter peaks can be missed. One phase-1 memory cell (ours cap-raised, head 256 q8_0,
+   16 queries, one pass) reads 1374 MiB against 983 in the other pass; not investigated.
+ - THEIRS is built at its own base (PR head b2b08877, merge base 06fa894b, 27 commits before CONTROL); no second control was built, as instructed.
+ - Speculative settings and prompt are those of (seeded word salad, "Write 400 words about the sea."); 400 tokens instead of 200.
+   A 5090 measured +76% at the same depth on 2026-11-19; the two cards are not comparable in absolute rate.

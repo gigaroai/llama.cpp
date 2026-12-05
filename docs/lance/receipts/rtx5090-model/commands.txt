@@ -1,0 +1,183 @@
+EXACT COMMAND LINES (as executed on the pod; env = the GGML_CUDA_FA_* switches set for that process, all others unset)
+
+[build ours]
+  cmake -S src-ours -B build-ours -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=native -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DCMAKE_BUILD_TYPE=Release
+  cmake --build build-ours --target test-backend-ops llama-server llama-perplexity -j 23
+[build control]
+  cmake -S src-control -B build-control -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=native -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DCMAKE_BUILD_TYPE=Release
+  cmake --build build-control --target test-backend-ops llama-server llama-perplexity -j 23
+[fa control] env={} (cwd = the binary's directory)
+  build-control/bin/test-backend-ops test -o FLASH_ATTN_EXT -b CUDA0
+[fa default] env={} (cwd = the binary's directory)
+  build-ours/bin/test-backend-ops test -o FLASH_ATTN_EXT -b CUDA0
+[fa warp] env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} (cwd = the binary's directory)
+  build-ours/bin/test-backend-ops test -o FLASH_ATTN_EXT -b CUDA0
+[fa off] env={"GGML_CUDA_FA_Q8_MMA": "0", "GGML_CUDA_FA_Q4_MMA": "0"} (cwd = the binary's directory)
+  build-ours/bin/test-backend-ops test -o FLASH_ATTN_EXT -b CUDA0
+[kld f16-control-vs-f16] arm=control env={} (+ LD_PRELOAD launch logger)
+  build-control/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 32 -ngl 999 -fa on -ctk f16 -ctv f16 --kl-divergence-base kldbase/f16-control.bin --kl-divergence
+[kld f16-control] arm=control env={} (+ LD_PRELOAD launch logger)
+  build-control/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 32 -ngl 999 -fa on -ctk f16 -ctv f16 --kl-divergence-base kldbase/f16-control.bin
+[kld q4-control-ub2-vs-f16] arm=control env={} (+ LD_PRELOAD launch logger)
+  build-control/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 2 -ngl 999 -fa on -ctk q4_0 -ctv q4_0 --kl-divergence-base kldbase/f16-control.bin --kl-divergence
+[kld q4-control-vs-f16] arm=control env={} (+ LD_PRELOAD launch logger)
+  build-control/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 4 -ngl 999 -fa on -ctk q4_0 -ctv q4_0 --kl-divergence-base kldbase/f16-control.bin --kl-divergence
+[kld q4-control-vs-q4control] arm=control env={} (+ LD_PRELOAD launch logger)
+  build-control/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 4 -ngl 999 -fa on -ctk q4_0 -ctv q4_0 --kl-divergence-base kldbase/q4-control.bin --kl-divergence
+[kld q4-control] arm=control env={} (+ LD_PRELOAD launch logger)
+  build-control/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 4 -ngl 999 -fa on -ctk q4_0 -ctv q4_0 --kl-divergence-base kldbase/q4-control.bin
+[kld q4-default-vs-f16] arm=default env={} (+ LD_PRELOAD launch logger)
+  build-ours/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 4 -ngl 999 -fa on -ctk q4_0 -ctv q4_0 --kl-divergence-base kldbase/f16-control.bin --kl-divergence
+[kld q4-default-vs-q4control] arm=default env={} (+ LD_PRELOAD launch logger)
+  build-ours/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 4 -ngl 999 -fa on -ctk q4_0 -ctv q4_0 --kl-divergence-base kldbase/q4-control.bin --kl-divergence
+[kld q4-warp-ub2-vs-f16] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} (+ LD_PRELOAD launch logger)
+  build-ours/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 2 -ngl 999 -fa on -ctk q4_0 -ctv q4_0 --kl-divergence-base kldbase/f16-control.bin --kl-divergence
+[kld q4-warp-vs-f16] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} (+ LD_PRELOAD launch logger)
+  build-ours/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 4 -ngl 999 -fa on -ctk q4_0 -ctv q4_0 --kl-divergence-base kldbase/f16-control.bin --kl-divergence
+[kld q8-control-ub2-vs-f16] arm=control env={} (+ LD_PRELOAD launch logger)
+  build-control/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 2 -ngl 999 -fa on -ctk q8_0 -ctv q8_0 --kl-divergence-base kldbase/f16-control.bin --kl-divergence
+[kld q8-control-vs-f16-b] arm=control env={} (+ LD_PRELOAD launch logger)
+  build-control/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 32 -ngl 999 -fa on -ctk q8_0 -ctv q8_0 --kl-divergence-base kldbase/f16-control.bin --kl-divergence
+[kld q8-control-vs-f16] arm=control env={} (+ LD_PRELOAD launch logger)
+  build-control/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 32 -ngl 999 -fa on -ctk q8_0 -ctv q8_0 --kl-divergence-base kldbase/f16-control.bin --kl-divergence
+[kld q8-control-vs-q8control] arm=control env={} (+ LD_PRELOAD launch logger)
+  build-control/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 32 -ngl 999 -fa on -ctk q8_0 -ctv q8_0 --kl-divergence-base kldbase/q8-control.bin --kl-divergence
+[kld q8-control] arm=control env={} (+ LD_PRELOAD launch logger)
+  build-control/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 32 -ngl 999 -fa on -ctk q8_0 -ctv q8_0 --kl-divergence-base kldbase/q8-control.bin
+[kld q8-default-vs-f16-b] arm=default env={} (+ LD_PRELOAD launch logger)
+  build-ours/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 32 -ngl 999 -fa on -ctk q8_0 -ctv q8_0 --kl-divergence-base kldbase/f16-control.bin --kl-divergence
+[kld q8-default-vs-f16] arm=default env={} (+ LD_PRELOAD launch logger)
+  build-ours/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 32 -ngl 999 -fa on -ctk q8_0 -ctv q8_0 --kl-divergence-base kldbase/f16-control.bin --kl-divergence
+[kld q8-default-vs-q8control] arm=default env={} (+ LD_PRELOAD launch logger)
+  build-ours/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 32 -ngl 999 -fa on -ctk q8_0 -ctv q8_0 --kl-divergence-base kldbase/q8-control.bin --kl-divergence
+[kld q8-warp-ub2-vs-f16] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} (+ LD_PRELOAD launch logger)
+  build-ours/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 2 -ngl 999 -fa on -ctk q8_0 -ctv q8_0 --kl-divergence-base kldbase/f16-control.bin --kl-divergence
+[kld q8-warp-vs-f16] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} (+ LD_PRELOAD launch logger)
+  build-ours/bin/llama-perplexity -m models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d -f wiki.test.raw -c 8192 --chunks 6 -b 2048 -ub 32 -ngl 999 -fa on -ctk q8_0 -ctv q8_0 --kl-divergence-base kldbase/f16-control.bin --kl-divergence
+[server coding/q4-control/humaneval-server.json] arm=control env={} env seen in /proc={} logger=True exe_sha256=8c3ec62c99bfda52 rc=0
+  build-control/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18179 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --fit off --flash-attn on --jinja --metrics --parallel 1 -t 8 -tb 8 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 2
+[server coding/q4-control/mbpp-server.json] arm=control env={} env seen in /proc={} logger=True exe_sha256=8c3ec62c99bfda52 rc=0
+  build-control/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18179 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --fit off --flash-attn on --jinja --metrics --parallel 1 -t 8 -tb 8 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 2
+[server coding/q4-default/humaneval-server.json] arm=default env={} env seen in /proc={} logger=True exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18179 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --fit off --flash-attn on --jinja --metrics --parallel 1 -t 8 -tb 8 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 2
+[server coding/q4-default/mbpp-server.json] arm=default env={} env seen in /proc={} logger=True exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18179 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --fit off --flash-attn on --jinja --metrics --parallel 1 -t 8 -tb 8 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 2
+[server coding/q4-warp/humaneval-server.json] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} env seen in /proc={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} logger=True exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18179 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --fit off --flash-attn on --jinja --metrics --parallel 1 -t 8 -tb 8 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 2
+[server coding/q4-warp/mbpp-server.json] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} env seen in /proc={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} logger=True exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18179 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --fit off --flash-attn on --jinja --metrics --parallel 1 -t 8 -tb 8 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 2
+[server coding/q8-control/humaneval-server.json] arm=control env={} env seen in /proc={} logger=True exe_sha256=8c3ec62c99bfda52 rc=0
+  build-control/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18179 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --fit off --flash-attn on --jinja --metrics --parallel 1 -t 8 -tb 8 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2
+[server coding/q8-default/humaneval-server.json] arm=default env={} env seen in /proc={} logger=True exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18179 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --fit off --flash-attn on --jinja --metrics --parallel 1 -t 8 -tb 8 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2
+[server coding/q8-warp/humaneval-server.json] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} env seen in /proc={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} logger=True exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18179 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --fit off --flash-attn on --jinja --metrics --parallel 1 -t 8 -tb 8 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2
+[server decode-q4_0-mtp2-ctx262144-gen1000/control-r1-server.json] arm=control env={} env seen in /proc={} logger=False exe_sha256=8c3ec62c99bfda52 rc=0
+  build-control/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 2 --fit off
+[server decode-q4_0-mtp2-ctx262144-gen1000/default-r1-server.json] arm=default env={} env seen in /proc={} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 2 --fit off
+[server decode-q4_0-mtp2-ctx262144-gen1000/warp-r1-server.json] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} env seen in /proc={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 2 --fit off
+[server decode-q4_0-mtp2-ctx262144/control-r1-server.json] arm=control env={} env seen in /proc={} logger=False exe_sha256=8c3ec62c99bfda52 rc=0
+  build-control/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 2 --fit off
+[server decode-q4_0-mtp2-ctx262144/control-r2-server.json] arm=control env={} env seen in /proc={} logger=False exe_sha256=8c3ec62c99bfda52 rc=0
+  build-control/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 2 --fit off
+[server decode-q4_0-mtp2-ctx262144/default-r1-server.json] arm=default env={} env seen in /proc={} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 2 --fit off
+[server decode-q4_0-mtp2-ctx262144/default-r2-server.json] arm=default env={} env seen in /proc={} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 2 --fit off
+[server decode-q4_0-mtp2-ctx262144/warp-r1-server.json] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} env seen in /proc={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 2 --fit off
+[server decode-q4_0-mtp2-ctx262144/warp-r2-server.json] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} env seen in /proc={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 2 --fit off
+[server decode-q4_0-mtp3-ctx196608-gen1000/control-r1-server.json] arm=control env={} env seen in /proc={} logger=False exe_sha256=8c3ec62c99bfda52 rc=0
+  build-control/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 196608 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server decode-q4_0-mtp3-ctx196608-gen1000/default-r1-server.json] arm=default env={} env seen in /proc={} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 196608 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server decode-q4_0-mtp3-ctx196608-gen1000/warp-r1-server.json] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} env seen in /proc={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 196608 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server decode-q4_0-mtp3-ctx196608/control-r1-server.json] arm=control env={} env seen in /proc={} logger=False exe_sha256=8c3ec62c99bfda52 rc=0
+  build-control/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 196608 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server decode-q4_0-mtp3-ctx196608/control-r2-server.json] arm=control env={} env seen in /proc={} logger=False exe_sha256=8c3ec62c99bfda52 rc=0
+  build-control/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 196608 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server decode-q4_0-mtp3-ctx196608/default-r1-server.json] arm=default env={} env seen in /proc={} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 196608 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server decode-q4_0-mtp3-ctx196608/default-r2-server.json] arm=default env={} env seen in /proc={} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 196608 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server decode-q4_0-mtp3-ctx196608/warp-r1-server.json] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} env seen in /proc={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 196608 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server decode-q4_0-mtp3-ctx196608/warp-r2-server.json] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} env seen in /proc={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 196608 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server decode-q4_0-nomtp-ctx262144/control-r1-server.json] arm=control env={} env seen in /proc={} logger=False exe_sha256=8c3ec62c99bfda52 rc=0
+  build-control/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --fit off
+[server decode-q4_0-nomtp-ctx262144/default-r1-server.json] arm=default env={} env seen in /proc={} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --fit off
+[server decode-q4_0-nomtp-ctx262144/warp-r1-server.json] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} env seen in /proc={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --fit off
+[server decode-q8_0-mtp3-ctx262144/control-r1-server.json] arm=control env={} env seen in /proc={} logger=False exe_sha256=8c3ec62c99bfda52 rc=0
+  build-control/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server decode-q8_0-mtp3-ctx262144/control-r2-server.json] arm=control env={} env seen in /proc={} logger=False exe_sha256=8c3ec62c99bfda52 rc=0
+  build-control/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server decode-q8_0-mtp3-ctx262144/default-r1-server.json] arm=default env={} env seen in /proc={} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server decode-q8_0-mtp3-ctx262144/default-r2-server.json] arm=default env={} env seen in /proc={} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server decode-q8_0-mtp3-ctx262144/warp-r1-server.json] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} env seen in /proc={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server decode-q8_0-mtp3-ctx262144/warp-r2-server.json] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} env seen in /proc={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} logger=False exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 262144 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server klog-q4_0-mtp3-ctx196608/control-r1-server.json] arm=control env={} env seen in /proc={} logger=True exe_sha256=8c3ec62c99bfda52 rc=0
+  build-control/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 196608 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server klog-q4_0-mtp3-ctx196608/default-r1-server.json] arm=default env={} env seen in /proc={} logger=True exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 196608 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server klog-q4_0-mtp3-ctx196608/warp-r1-server.json] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} env seen in /proc={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} logger=True exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 196608 -ngl 999 --main-gpu 0 --split-mode none --flash-attn on --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3 --fit off
+[server retrieval/q4-control-server.json] arm=control env={} env seen in /proc={} logger=True exe_sha256=8c3ec62c99bfda52 rc=0
+  build-control/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 170000 -ngl 999 --main-gpu 0 --flash-attn on --fit off --split-mode none --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3
+[server retrieval/q4-default-server.json] arm=default env={} env seen in /proc={} logger=True exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 170000 -ngl 999 --main-gpu 0 --flash-attn on --fit off --split-mode none --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3
+[server retrieval/q4-warp-server.json] arm=warp env={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} env seen in /proc={"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"} logger=True exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 170000 -ngl 999 --main-gpu 0 --flash-attn on --fit off --split-mode none --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3
+[server retrieval/q8-control-server.json] arm=control env={} env seen in /proc={} logger=True exe_sha256=8c3ec62c99bfda52 rc=0
+  build-control/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 170000 -ngl 999 --main-gpu 0 --flash-attn on --fit off --split-mode none --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 3
+[server retrieval/q8-default-server.json] arm=default env={} env seen in /proc={} logger=True exe_sha256=f3ffe9cba6a80b1f rc=0
+  build-ours/bin/llama-server --model models/sha256-f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d --host 127.0.0.1 --port 18177 --ctx-size 170000 -ngl 999 --main-gpu 0 --flash-attn on --fit off --split-mode none --jinja --metrics --parallel 1 --cache-ram 28672 --ctx-checkpoints 8 -lv 4 -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 3
+
+[decode harness] python3 solo-depth-test-var.py --base http://127.0.0.1:18177 --turns <turns> --gen <400|1000> --log <server log> --pidfile <pid> --out <rows> --requests <raw>
+[retrieval] python3 run.py validate --base ...; python3 run.py run --base http://127.0.0.1:18177 --arm <kv>-<arm> --limit 25 --expected-context <n_ctx from /props>; python3 run.py summary --arm ...
+[codegen coding/q4-control/humaneval-generation.json]
+  venv/bin/python -m evalplus.codegen qwen38-27b humaneval --root=out/coding/q4-control --backend=openai --base_url=http://127.0.0.1:18179/v1 --greedy --jsonl_fmt=True --resume=False
+[codegen coding/q4-control/mbpp-generation.json]
+  venv/bin/python -m evalplus.codegen qwen38-27b mbpp --root=out/coding/q4-control --backend=openai --base_url=http://127.0.0.1:18179/v1 --greedy --jsonl_fmt=True --resume=False
+[codegen coding/q4-default/humaneval-generation.json]
+  venv/bin/python -m evalplus.codegen qwen38-27b humaneval --root=out/coding/q4-default --backend=openai --base_url=http://127.0.0.1:18179/v1 --greedy --jsonl_fmt=True --resume=False
+[codegen coding/q4-default/mbpp-generation.json]
+  venv/bin/python -m evalplus.codegen qwen38-27b mbpp --root=out/coding/q4-default --backend=openai --base_url=http://127.0.0.1:18179/v1 --greedy --jsonl_fmt=True --resume=False
+[codegen coding/q4-warp/humaneval-generation.json]
+  venv/bin/python -m evalplus.codegen qwen38-27b humaneval --root=out/coding/q4-warp --backend=openai --base_url=http://127.0.0.1:18179/v1 --greedy --jsonl_fmt=True --resume=False
+[codegen coding/q4-warp/mbpp-generation.json]
+  venv/bin/python -m evalplus.codegen qwen38-27b mbpp --root=out/coding/q4-warp --backend=openai --base_url=http://127.0.0.1:18179/v1 --greedy --jsonl_fmt=True --resume=False
+[codegen coding/q8-control/humaneval-generation.json]
+  venv/bin/python -m evalplus.codegen qwen38-27b humaneval --root=out/coding/q8-control --backend=openai --base_url=http://127.0.0.1:18179/v1 --greedy --jsonl_fmt=True --resume=False
+[codegen coding/q8-default/humaneval-generation.json]
+  venv/bin/python -m evalplus.codegen qwen38-27b humaneval --root=out/coding/q8-default --backend=openai --base_url=http://127.0.0.1:18179/v1 --greedy --jsonl_fmt=True --resume=False
+[codegen coding/q8-warp/humaneval-generation.json]
+  venv/bin/python -m evalplus.codegen qwen38-27b humaneval --root=out/coding/q8-warp --backend=openai --base_url=http://127.0.0.1:18179/v1 --greedy --jsonl_fmt=True --resume=False
+[score coding/q4-control/humaneval-score.json]
+  venv/bin/python -m evalplus.evaluate humaneval --samples=out/coding/q4-control/humaneval/qwen38-27b_openai_temp_0.0.jsonl --parallel=4
+[score coding/q4-control/mbpp-score.json]
+  venv/bin/python -m evalplus.evaluate mbpp --samples=out/coding/q4-control/mbpp/qwen38-27b_openai_temp_0.0.jsonl --parallel=4
+[score coding/q4-default/humaneval-score.json]
+  venv/bin/python -m evalplus.evaluate humaneval --samples=out/coding/q4-default/humaneval/qwen38-27b_openai_temp_0.0.jsonl --parallel=4
+[score coding/q4-default/mbpp-score.json]
+  venv/bin/python -m evalplus.evaluate mbpp --samples=out/coding/q4-default/mbpp/qwen38-27b_openai_temp_0.0.jsonl --parallel=4
+[score coding/q4-warp/humaneval-score.json]
+  venv/bin/python -m evalplus.evaluate humaneval --samples=out/coding/q4-warp/humaneval/qwen38-27b_openai_temp_0.0.jsonl --parallel=4
+[score coding/q4-warp/mbpp-score.json]
+  venv/bin/python -m evalplus.evaluate mbpp --samples=out/coding/q4-warp/mbpp/qwen38-27b_openai_temp_0.0.jsonl --parallel=4
+[score coding/q8-control/humaneval-score.json]
+  venv/bin/python -m evalplus.evaluate humaneval --samples=out/coding/q8-control/humaneval/qwen38-27b_openai_temp_0.0.jsonl --parallel=4
+[score coding/q8-default/humaneval-score.json]
+  venv/bin/python -m evalplus.evaluate humaneval --samples=out/coding/q8-default/humaneval/qwen38-27b_openai_temp_0.0.jsonl --parallel=4
+[score coding/q8-warp/humaneval-score.json]
+  venv/bin/python -m evalplus.evaluate humaneval --samples=out/coding/q8-warp/humaneval/qwen38-27b_openai_temp_0.0.jsonl --parallel=4

@@ -1,0 +1,8 @@
+start 2026-12-02T21:09:44Z
+all_on env={} rc=0 wall=195s ['4660/4660 tests passed'] fail_lines=0 dev=['Device 0: Quadro RTX 8000, compute capability 7.5, VMM: yes, VRAM: 48403 MiB'] 21:12:59
+prefetch0 env={'GGML_CUDA_FA_MMA_KV_PREFETCH': '0'} rc=0 wall=199s ['4660/4660 tests passed'] fail_lines=0 dev=['Device 0: Quadro RTX 8000, compute capability 7.5, VMM: yes, VRAM: 48403 MiB'] 21:16:18
+staging0 env={'GGML_CUDA_FA_MMA_KV_STAGING': '0'} rc=0 wall=195s ['4660/4660 tests passed'] fail_lines=0 dev=['Device 0: Quadro RTX 8000, compute capability 7.5, VMM: yes, VRAM: 48403 MiB'] 21:19:33
+prefetch0_staging0 env={'GGML_CUDA_FA_MMA_KV_PREFETCH': '0', 'GGML_CUDA_FA_MMA_KV_STAGING': '0'} rc=0 wall=200s ['4660/4660 tests passed'] fail_lines=0 dev=['Device 0: Quadro RTX 8000, compute capability 7.5, VMM: yes, VRAM: 48403 MiB'] 21:22:53
+direct_off env={'GGML_CUDA_FA_Q8_MMA': '0', 'GGML_CUDA_FA_Q4_MMA': '0'} rc=0 wall=196s ['4660/4660 tests passed'] fail_lines=0 dev=['Device 0: Quadro RTX 8000, compute capability 7.5, VMM: yes, VRAM: 48403 MiB'] 21:26:09
+r1_all_on env={} rc=0 wall=194s ['4654/4654 tests passed'] fail_lines=0 dev=['Device 0: Quadro RTX 8000, compute capability 7.5, VMM: yes, VRAM: 48403 MiB'] 21:29:23
+DONE 2026-12-02T21:29:23Z
