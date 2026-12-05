@@ -17,7 +17,8 @@ services:
         CUDA_DOCKER_ARCH: ${LANCE_CUDA_ARCH:-default}
     image: local/llama.cpp:server-cuda-lance
     ports:
-      - "${LANCE_PORT:-8080}:8080"
+      # reachable from this machine only; set LANCE_BIND=0.0.0.0 to serve the network (no API key is set here)
+      - "${LANCE_BIND:-127.0.0.1}:${LANCE_PORT:-8080}:8080"
     volumes:
       - ${LANCE_MODEL_DIR:?set LANCE_MODEL_DIR to the directory with the GGUF file}:/models:ro
     environment:

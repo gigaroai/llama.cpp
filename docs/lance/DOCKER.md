@@ -18,7 +18,8 @@ LANCE_MODEL_DIR=/path/to/models LANCE_MODEL_FILE=model.gguf \
     docker compose -f docs/lance/docker-compose.yml up --build
 ```
 
-The server listens on port 8080 of the host.
+The server listens on port 8080 of the host, on 127.0.0.1 only. No API key is configured; set `LANCE_BIND=0.0.0.0`
+only on a network you trust.
 
 | variable | default | meaning |
 |---|---|---|
@@ -28,6 +29,7 @@ The server listens on port 8080 of the host.
 | `LANCE_CTX_SIZE` | `0` | context size, 0 = from the model |
 | `LANCE_N_GPU_LAYERS` | `999` | layers to offload |
 | `LANCE_PORT` | `8080` | port on the host |
+| `LANCE_BIND` | `127.0.0.1` | address on the host the port is bound to |
 | `LANCE_CUDA_VERSION` | `12.8.1` | build argument `CUDA_VERSION` of the Dockerfile |
 | `LANCE_CUDA_ARCH` | `default` | build argument `CUDA_DOCKER_ARCH` of the Dockerfile |
 
