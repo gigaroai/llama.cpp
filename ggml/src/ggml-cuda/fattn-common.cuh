@@ -1041,9 +1041,12 @@ struct flash_attn_load_tile_impl<warp_size, nwarps, I, J, stride_tile, false, oo
 // Quantized K/V data is dequantized to FP16 while it is loaded, the tile has the same layout as for FP16 data.
 // KV points to the first block to load and stride_KV is the number of blocks per K/V row.
 // Each thread dequantizes whole blocks in registers, so there is no variant with cp_async.
+// With prefetch each thread hints the block that it loads in the next pass over the rows to L2 before it loads its block,
+// only for rows that are read in order (no indices) and without an OOB check.
 template <int warp_size, int nwarps, int I, int J, int stride_tile, bool oob_check, bool use_sparse, bool KV_indirection, bool use_swizzle, typename T_src>
 struct flash_attn_load_tile_impl<warp_size, nwarps, I, J, stride_tile, false, oob_check, use_sparse, KV_indirection, use_swizzle, T_src, half2> {
-    static __device__ __forceinline__ void load(
+    template <bool prefetch>
+    static __device__ __forceinline__ void load_impl(
             const T_src * const __restrict__ KV, half2 * const __restrict__ tile_KV, const int D2, const int stride_KV,
             const int k_VKQ_0, const int i_sup, const int32_t * const __restrict__ indices) {
         constexpr int cpy_nb = 16;
@@ -1071,6 +1074,13 @@ struct flash_attn_load_tile_impl<warp_size, nwarps, I, J, stride_tile, false, oo
 
             if (i0 + nwarps*stride_i > I && i >= I) {
                 break;
+            }
+
+            if constexpr (prefetch) {
+                static_assert(!oob_check, "OOB check not compatible with prefetch");
+                if (i0 + nwarps*stride_i < I) {
+                    ggml_cuda_prefetch_l2(KV + int64_t(k_VKQ_0 + i + nwarps*stride_i)*stride_KV + ib);
+                }
             }
 
             __align__(16) half2 tmp[block_ne2];
@@ -1102,6 +1112,20 @@ struct flash_attn_load_tile_impl<warp_size, nwarps, I, J, stride_tile, false, oo
                 ggml_cuda_memcpy_1<cpy_nb>(dst, tmp + l);
             }
         }
+    }
+
+    static __device__ __forceinline__ void load(
+            const T_src * const __restrict__ KV, half2 * const __restrict__ tile_KV, const int D2, const int stride_KV,
+            const int k_VKQ_0, const int i_sup, const int32_t * const __restrict__ indices) {
+        constexpr bool prefetch = false;
+        load_impl<prefetch>(KV, tile_KV, D2, stride_KV, k_VKQ_0, i_sup, indices);
+    }
+
+    static __device__ __forceinline__ void load_prefetch(
+            const T_src * const __restrict__ KV, half2 * const __restrict__ tile_KV, const int D2, const int stride_KV,
+            const int k_VKQ_0, const int i_sup, const int32_t * const __restrict__ indices) {
+        constexpr bool prefetch = true;
+        load_impl<prefetch>(KV, tile_KV, D2, stride_KV, k_VKQ_0, i_sup, indices);
     }
 };
 
@@ -1218,6 +1242,15 @@ static __device__ __forceinline__ void flash_attn_load_tile(
         const T_src * const __restrict__ KV, T_dst * const __restrict__ tile_KV, const int D2, const int stride_KV,
         const int k_VKQ_0, const int i_sup, const int32_t * const __restrict__ indices) {
     flash_attn_load_tile_impl<warp_size, nwarps, I, J, stride_tile, use_cp_async, oob_check, use_sparse, KV_indirection, use_swizzle, T_src, T_dst>::load(
+        KV, tile_KV, D2, stride_KV, k_VKQ_0, i_sup, indices);
+}
+
+// Like flash_attn_load_tile but with L2 prefetch hints, only for quantized K/V data.
+template <int warp_size, int nwarps, int I, int J, int stride_tile, bool use_cp_async, bool oob_check, bool use_sparse, bool KV_indirection, bool use_swizzle, typename T_src, typename T_dst>
+static __device__ __forceinline__ void flash_attn_load_tile_prefetch(
+        const T_src * const __restrict__ KV, T_dst * const __restrict__ tile_KV, const int D2, const int stride_KV,
+        const int k_VKQ_0, const int i_sup, const int32_t * const __restrict__ indices) {
+    flash_attn_load_tile_impl<warp_size, nwarps, I, J, stride_tile, use_cp_async, oob_check, use_sparse, KV_indirection, use_swizzle, T_src, T_dst>::load_prefetch(
         KV, tile_KV, D2, stride_KV, k_VKQ_0, i_sup, indices);
 }
 
