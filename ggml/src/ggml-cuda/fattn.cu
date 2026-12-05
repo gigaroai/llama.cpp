@@ -557,8 +557,8 @@ static bool ggml_cuda_flash_attn_ext_mma_f16_shall_use_quant(const int cc, const
                 return false;
             }
             static const int64_t n_batch_max_env = ggml_cuda_flash_attn_ext_mma_f16_get_env_max_queries("GGML_CUDA_FA_Q4_MMA_MAX_QUERIES");
-            // with more queries the conversion was only measured to be slower for head size 128 from Ampere
-            n_batch_max = n_batch_max_env > 0 ? n_batch_max_env : (ampere_mma_available(cc) && K->ne[0] == 128 ? 64 : 4);
+            // from Ampere the same limit as for q8_0, on Turing q4_0 was not measured with more than 4 queries; see docs/lance/DECISIONS.md #4
+            n_batch_max = n_batch_max_env > 0 ? n_batch_max_env : (ampere_mma_available(cc) ? 128 : 4);
         } break;
         case GGML_TYPE_Q8_0: {
             static const bool enabled = [] {
