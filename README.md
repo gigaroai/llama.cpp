@@ -18,7 +18,7 @@ Quantize the KV cache and the full 256k fits on one 4090. Then generation crawls
 
 Works on RTX 20-series and up. (We can't all afford to sell two kidneys and a liver to buy a 5090.)
 
-Daily driver in this lab since September 2026, in Qwen Code, on real projects.
+Daily driver in this lab since September 2026, in Qwen Code, for our own day-to-day development.
 
 Theme song: [Dryer Core](https://youtu.be/K_6vbhXTOSQ)
 

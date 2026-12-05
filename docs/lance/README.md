@@ -18,7 +18,7 @@ Quantize the KV cache and the full 256k fits on one 4090. Then generation crawls
 
 Works on RTX 20-series and up. (We can't all afford to sell two kidneys and a liver to buy a 5090.)
 
-Daily driver in this lab since September 2026, in Qwen Code, on real projects.
+Daily driver in this lab since September 2026, in Qwen Code, for our own day-to-day development.
 
 Theme song: [Dryer Core](https://youtu.be/K_6vbhXTOSQ)
 
@@ -185,7 +185,7 @@ is easiest to review.
 
 ## We tried MLX too
 
-The same trick on Apple's MLX bought next to nothing. Looking for it, we found a real synchronization bug in
+The same trick on Apple's MLX bought next to nothing. Looking for it, we found a synchronization bug in
 an MLX kernel and sent a fix, which was merged in under three days:
 [ml-explore/mlx-swift-lm #650](https://github.com/ml-explore/mlx-swift-lm/pull/650).
 
