@@ -1,8 +1,18 @@
-# LANCE: llama.cpp that reads a quantized KV cache where it sits
+# LANCE
 
-<!-- CHRIS: the hook goes here -->
+*Special K for Qwen. Run 3.8:27b, full 256k context, double-time on a single 4090 via llama.cpp.*
 
-<!-- CHRIS: the video / GIF goes here -->
+Quantize the KV cache and the full 256k fits on one 4090. Then generation crawls as the context fills.
+
+**LANCE keeps it snappy: about 50% faster at half context, nearly twice as fast near the end.**
+
+<!-- SxS GIF -->
+
+Works on RTX 20-series and up. (We can't all afford to sell two kidneys and a liver to buy a 5090.)
+
+Daily driver in this lab, in Qwen Code, on real projects.
+
+---
 
 > **This is a fork of [llama.cpp](https://github.com/ggml-org/llama.cpp).** It adds one thing: with a quantized
 > KV cache (`-ctk q4_0 -ctv q4_0` or `q8_0`), the CUDA attention kernel reads the cache directly and no longer
