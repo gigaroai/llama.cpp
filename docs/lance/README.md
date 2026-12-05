@@ -20,6 +20,8 @@ Works on RTX 20-series and up. (We can't all afford to sell two kidneys and a li
 
 Daily driver in this lab since September 2026, in Qwen Code, on real projects.
 
+Theme song: [Dryer Core](https://youtu.be/K_6vbhXTOSQ)
+
 **LANCE makes llama.cpp read a quantized KV cache where it sits, instead of unpacking it to 16-bit floats
 first.** With a long context that unpacking is most of what your GPU does for every token. Skip it and
 generation gets faster the longer the context is. The text that comes out is the same.
