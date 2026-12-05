@@ -1,3 +1,31 @@
+# LANCE: llama.cpp that reads a quantized KV cache where it sits
+
+<!-- CHRIS: the hook goes here -->
+
+<!-- CHRIS: the video / GIF goes here -->
+
+> **This is a fork of [llama.cpp](https://github.com/ggml-org/llama.cpp).** It adds one thing: with a quantized
+> KV cache (`-ctk q4_0 -ctv q4_0` or `q8_0`), the CUDA attention kernel reads the cache directly and no longer
+> unpacks it to 16-bit floats for every token. Same text out, faster the longer your context is.
+>
+> | Qwen3.8 27B, q4_0 KV cache, one RTX 4090, tokens per second | upstream | LANCE | |
+> |---|---|---|---|
+> | 64K tokens already in context | 57.8 | 74.5 | x1.29 |
+> | 249K tokens already in context | 30.9 | 58.9 | x1.90 |
+>
+> ```sh
+> git clone https://github.com/gigaroai/llama.cpp -b lance-v1 && cd llama.cpp
+> cmake -B build -DGGML_CUDA=ON && cmake --build build -j
+> ./build/bin/llama-server -m model.gguf -fa on -ctk q4_0 -ctv q4_0 -c 262144
+> ```
+>
+> NVIDIA RTX 20-series and newer. No flag turns it on. What it does, what we tested, the limits and the
+> honest part: **[docs/lance/README.md](docs/lance/README.md)**.
+>
+> Everything below this box is the llama.cpp README, unchanged.
+
+---
+
 # llama.cpp
 
 ![llama.cpp](https://raw.githubusercontent.com/ggml-org/llama-brand/refs/heads/master/logo/svg/cover/llama-cpp/cover-llama-cpp-dark.svg)
