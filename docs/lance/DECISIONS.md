@@ -197,3 +197,28 @@ named. receipts: docs/lance/receipts/
   when this was decided; whether the difference predates the rebase onto 0df40737 was not checked.
 - Would change if: the cause is found and removed, or shown to be a change in control's result as in entry 6
   (then the limits for head size 64 on Turing are set by entry 6's rule).
+
+## 12. Cause of entry 11: the stream-k grid is sized per compiled kernel instance
+
+- Decided: 2026-12-03. Entry 11 stands (direct load off for head size 64 on Turing). Bit-identity to control
+  is claimed only where it was measured, card by card; it is not claimed to follow from the code.
+- Instead of: lifting entry 11 because the cause is known; or sizing the direct instance's grid from the FP16
+  instance, which changes the launcher and was not tried.
+- Evidence: the launcher asks CUDA how many blocks of the specific kernel instance fit on one SM and sizes the
+  stream-k grid from the answer. On the RTX 8000 (72 SMs) with head size 64, control's FP16 instance and the
+  direct instance have the same tile, block size and shared memory but get 2 or 3 blocks per SM: a grid of 144
+  against 216 with 2 queries, 216 against 144 with 5-32 queries (q8_0), 216 for both with 3 and 4 queries. A
+  different grid splits the K/V rows differently, so partial sums are combined in another order. In 24 of 24
+  probed shapes (head sizes 64, 128, 256) the results are bit-identical if and only if the grids are equal. The
+  prefetch and the reroute play no part (32 of 32 shapes unchanged with `GGML_CUDA_FA_MMA_KV_PREFETCH=0`). The
+  tile configuration is the same for both instances. Upstream alone shows the same effect: at 2 queries the
+  conversion at 0df40737 differs from the conversion at 785322d1, and on 785322d1 the conversion of the previous
+  implementation of this kernel differed from that of plain upstream at 8, 16 and 32 queries. receipts:
+  docs/lance/receipts/
+- Cost: identity to control depends on the card (SM count, and what fits on an SM) as well as on the shape, so
+  it has to be measured per card; cards not measured may differ at rounding level in shapes not listed here. Not
+  done: a run with the block count pinned to prove that equal grids give equal bits in the differing shapes;
+  reading the register counts of the two instances. This does not explain entry 6: there both arms logged equal
+  grids.
+- Would change if: the grid of the direct instance is made equal to the FP16 instance's (then entry 11 can be
+  lifted where that is measured identical); or upstream makes the grid independent of the instance.

@@ -1,0 +1,25 @@
+head_size	type	kv_rows	queries	control_kernel	control_launch	direct_kernel	direct_launch	control_fixup	direct_fixup	same_grid	identical_bits
+64	q4_0	8192	2	f16[2x4]	block=32x4 smem=16928 grid=144x1x1	direct[2x4]	block=32x4 smem=16928 grid=216x1x1	uniform block=64x1 smem=0 grid=8x2x4	uniform block=64x1 smem=0 grid=8x2x4	NO	NO
+64	q4_0	8192	3	f16[4x4]	block=32x4 smem=9216 grid=216x1x1	direct[4x4]	block=32x4 smem=9216 grid=216x1x1	uniform block=64x1 smem=0 grid=8x4x4	uniform block=64x1 smem=0 grid=8x4x4	yes	yes
+64	q4_0	8192	4	f16[4x4]	block=32x4 smem=9216 grid=216x1x1	direct[4x4]	block=32x4 smem=9216 grid=216x1x1	uniform block=64x1 smem=0 grid=8x4x4	uniform block=64x1 smem=0 grid=8x4x4	yes	yes
+64	q4_0	8192	5	f16[8x4]	block=32x4 smem=9344 grid=216x1x1	f16[8x4]	block=32x4 smem=9344 grid=216x1x1	uniform block=64x1 smem=0 grid=8x8x4	uniform block=64x1 smem=0 grid=8x8x4	yes	yes
+64	q4_0	8192	8	f16[8x4]	block=32x4 smem=9344 grid=216x1x1	f16[8x4]	block=32x4 smem=9344 grid=216x1x1	uniform block=64x1 smem=0 grid=8x8x4	uniform block=64x1 smem=0 grid=8x8x4	yes	yes
+64	q4_0	8192	16	f16[8x4]	block=32x4 smem=9344 grid=208x1x1	f16[8x4]	block=32x4 smem=9344 grid=208x1x1	uniform block=64x1 smem=0 grid=16x8x4	uniform block=64x1 smem=0 grid=16x8x4	yes	yes
+64	q4_0	8192	32	f16[8x4]	block=32x4 smem=9344 grid=216x1x1	f16[8x4]	block=32x4 smem=9344 grid=216x1x1	general block=64x1 smem=0 grid=216x8x4	general block=64x1 smem=0 grid=216x8x4	yes	yes
+64	q8_0	8192	2	f16[2x4]	block=32x4 smem=16928 grid=144x1x1	direct[2x4]	block=32x4 smem=16928 grid=216x1x1	uniform block=64x1 smem=0 grid=8x2x4	uniform block=64x1 smem=0 grid=8x2x4	NO	NO
+64	q8_0	8192	3	f16[4x4]	block=32x4 smem=9216 grid=216x1x1	direct[4x4]	block=32x4 smem=9216 grid=216x1x1	uniform block=64x1 smem=0 grid=8x4x4	uniform block=64x1 smem=0 grid=8x4x4	yes	yes
+64	q8_0	8192	4	f16[4x4]	block=32x4 smem=9216 grid=216x1x1	direct[4x4]	block=32x4 smem=9216 grid=216x1x1	uniform block=64x1 smem=0 grid=8x4x4	uniform block=64x1 smem=0 grid=8x4x4	yes	yes
+64	q8_0	8192	5	f16[8x4]	block=32x4 smem=9344 grid=216x1x1	direct[8x4]	block=32x4 smem=9344 grid=144x1x1	uniform block=64x1 smem=0 grid=8x8x4	uniform block=64x1 smem=0 grid=8x8x4	NO	NO
+64	q8_0	8192	8	f16[8x4]	block=32x4 smem=9344 grid=216x1x1	direct[8x4]	block=32x4 smem=9344 grid=144x1x1	uniform block=64x1 smem=0 grid=8x8x4	uniform block=64x1 smem=0 grid=8x8x4	NO	NO
+64	q8_0	8192	16	f16[8x4]	block=32x4 smem=9344 grid=208x1x1	direct[8x4]	block=32x4 smem=9344 grid=144x1x1	uniform block=64x1 smem=0 grid=16x8x4	uniform block=64x1 smem=0 grid=16x8x4	NO	NO
+64	q8_0	8192	32	f16[8x4]	block=32x4 smem=9344 grid=216x1x1	direct[8x4]	block=32x4 smem=9344 grid=144x1x1	general block=64x1 smem=0 grid=216x8x4	general block=64x1 smem=0 grid=144x8x4	NO	NO
+64	q8_0	131072	2	f16[2x4]	block=32x4 smem=16928 grid=144x1x1	direct[2x4]	block=32x4 smem=16928 grid=216x1x1	uniform block=64x1 smem=0 grid=8x2x4	uniform block=64x1 smem=0 grid=8x2x4	NO	NO
+64	q8_0	131072	4	f16[4x4]	block=32x4 smem=9216 grid=216x1x1	direct[4x4]	block=32x4 smem=9216 grid=216x1x1	uniform block=64x1 smem=0 grid=8x4x4	uniform block=64x1 smem=0 grid=8x4x4	yes	yes
+64	q8_0	131072	16	f16[8x4]	block=32x4 smem=9344 grid=208x1x1	direct[8x4]	block=32x4 smem=9344 grid=144x1x1	uniform block=64x1 smem=0 grid=16x8x4	uniform block=64x1 smem=0 grid=16x8x4	NO	NO
+128	q8_0	8192	2	f16[2x4]	block=32x4 smem=33312 grid=72x1x1	direct[2x4]	block=32x4 smem=33312 grid=72x1x1	uniform block=128x1 smem=0 grid=8x2x4	uniform block=128x1 smem=0 grid=8x2x4	yes	yes
+128	q8_0	8192	4	f16[4x4]	block=32x4 smem=17408 grid=144x1x1	direct[4x4]	block=32x4 smem=17408 grid=144x1x1	uniform block=128x1 smem=0 grid=8x4x4	uniform block=128x1 smem=0 grid=8x4x4	yes	yes
+128	q8_0	8192	16	f16[8x4]	block=32x4 smem=17536 grid=144x1x1	direct[8x4]	block=32x4 smem=17536 grid=144x1x1	uniform block=128x1 smem=0 grid=16x8x4	uniform block=128x1 smem=0 grid=16x8x4	yes	yes
+128	q8_0	8192	32	f16[8x4]	block=32x4 smem=17536 grid=144x1x1	direct[8x4]	block=32x4 smem=17536 grid=144x1x1	general block=128x1 smem=0 grid=144x8x4	general block=128x1 smem=0 grid=144x8x4	yes	yes
+256	q8_0	8192	2	f16[2x8]	block=32x4 smem=33792 grid=72x1x1	direct[2x8]	block=32x4 smem=33792 grid=72x1x1	uniform block=256x1 smem=0 grid=4x2x8	uniform block=256x1 smem=0 grid=4x2x8	yes	yes
+256	q8_0	8192	4	f16[4x8]	block=32x4 smem=33344 grid=72x1x1	direct[4x8]	block=32x4 smem=33344 grid=72x1x1	uniform block=256x1 smem=0 grid=4x4x8	uniform block=256x1 smem=0 grid=4x4x8	yes	yes
+256	q8_0	8192	16	f16[4x8]	block=32x4 smem=33344 grid=72x1x1	direct[4x8]	block=32x4 smem=33344 grid=72x1x1	general block=256x1 smem=0 grid=72x4x8	general block=256x1 smem=0 grid=72x4x8	yes	yes
