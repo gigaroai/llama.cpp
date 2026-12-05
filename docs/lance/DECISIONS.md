@@ -175,3 +175,25 @@ named. receipts: docs/lance/receipts/
   counts. The table is not in docs/lance/receipts/.
 - Cost: none.
 - Would change if: as entry 9.
+
+## 11. On Turing the direct load is off for head size 64
+
+- Decided: 2026-12-03. On Turing the built-in limits with head size 64 are 0 queries for q8_0 and for q4_0: the
+  conversion is used, as in control. Head sizes 128 and 256 on Turing and all limits from Ampere are unchanged.
+  The environment overrides still switch the direct load on. This is the "Would change if" of entry 7.
+- Instead of: keeping 32 (q8_0) and 4 (q4_0) and stating the difference; or limits that keep only the counts
+  measured identical (3 and 4 queries), which a single maximum cannot express.
+- Evidence: RTX 8000, head size 64, default against control, the first time head size 64 was run on Turing.
+  q8_0 differs from control at 2 and at 5-32 queries and is bit-identical at 1, 3, 4 and 33; q4_0 differs at 2
+  only (every count 1-33 at 8192 rows; 2, 16, 28, 29, 32 also at 131072 rows, two passes, same hashes). With
+  `GGML_CUDA_FA_Q8_MMA=0 GGML_CUDA_FA_Q4_MMA=0` the result equals control in 10 of 10 shapes, so it is the
+  direct load. It is not the general stream-k fixup of entry 6: it occurs with the uniform fixup, and 33 queries
+  with the general fixup are identical. Error against a double-precision reference, control / direct: 4.73e-07 /
+  3.52e-07 with 2 queries, 1.05e-06 / 1.47e-06 with 16, 1.84e-06 / 2.68e-06 with 32 (q8_0, 8192 rows). Head
+  sizes 128 and 256 on the same card: bit-identical in 64 of 64 shapes. On an RTX 5090 head size 64 was
+  bit-identical at every count from 1 to 128. receipts: docs/lance/receipts/
+- Cost: on Turing with head size 64 the direct load was 1.9x to 4.9x faster than the conversion in the shapes
+  measured (time 0.20-0.55 of control); that is given up until the cause is known. The cause was not determined
+  when this was decided; whether the difference predates the rebase onto 0df40737 was not checked.
+- Would change if: the cause is found and removed, or shown to be a change in control's result as in entry 6
+  (then the limits for head size 64 on Turing are set by entry 6's rule).
