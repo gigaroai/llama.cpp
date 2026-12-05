@@ -6,7 +6,13 @@ Quantize the KV cache and the full 256k fits on one 4090. Then generation crawls
 
 **LANCE keeps it snappy: about 50% faster at half context, nearly twice as fast near the end.**
 
-<!-- SxS GIF -->
+![Side by side: upstream llama.cpp and LANCE answering the same question with about 226K tokens in context](docs/lance/media/lance-explain-226k.gif)
+
+*Qwen on LANCE explaining how Qwen runs faster on LANCE.*
+
+![Side by side: upstream llama.cpp and LANCE making the same code edit with about 124K tokens in context](docs/lance/media/lance-edit-124k.gif)
+
+*The same model editing code at half context.*
 
 Works on RTX 20-series and up. (We can't all afford to sell two kidneys and a liver to buy a 5090.)
 

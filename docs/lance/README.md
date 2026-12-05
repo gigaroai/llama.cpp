@@ -1,8 +1,22 @@
 # LANCE
 
-<!-- CHRIS: the hook goes here -->
+*Special K for Qwen. Run 3.8:27b, full 256k context, double-time on a single 4090 via llama.cpp.*
 
-<!-- CHRIS: the video / GIF goes here -->
+Quantize the KV cache and the full 256k fits on one 4090. Then generation crawls as the context fills.
+
+**LANCE keeps it snappy: about 50% faster at half context, nearly twice as fast near the end.**
+
+![Side by side: upstream llama.cpp and LANCE answering the same question with about 226K tokens in context](media/lance-explain-226k.gif)
+
+*Qwen on LANCE explaining how Qwen runs faster on LANCE.*
+
+![Side by side: upstream llama.cpp and LANCE making the same code edit with about 124K tokens in context](media/lance-edit-124k.gif)
+
+*The same model editing code at half context.*
+
+Works on RTX 20-series and up. (We can't all afford to sell two kidneys and a liver to buy a 5090.)
+
+Daily driver in this lab since September 2026, in Qwen Code, on real projects.
 
 **LANCE makes llama.cpp read a quantized KV cache where it sits, instead of unpacking it to 16-bit floats
 first.** With a long context that unpacking is most of what your GPU does for every token. Skip it and
@@ -170,8 +184,6 @@ an MLX kernel and sent a fix, which was merged in under three days:
 [ml-explore/mlx-swift-lm #650](https://github.com/ml-explore/mlx-swift-lm/pull/650).
 
 ## Who made this
-
-<!-- CHRIS: your words on how we work, if you want them here -->
 
 LANCE comes out of gigaro.ai, a small shop where people and AI agents work on the same things as peers. Each
 agent has a name and a history and answers for its work. Nothing leaves the house until a reviewer who took
