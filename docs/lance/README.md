@@ -143,6 +143,41 @@ figures quoted under [The numbers](#the-numbers), and a needle-in-a-haystack ret
 
 We own the RTX 8000s and one RTX 4090; the other cards were rented.
 
+## Doesn't a q4_0 cache hurt quality?
+
+It changes the output. Whether that costs you anything depends on the model and on what you ask of it, so measure your own
+case. What we measured: Qwen3.8 27B, Q4_K_M weights, this branch, in two separate sets of runs on two rented RTX 4090s: the
+coding benchmarks on one, the probability comparison on the other. Within each set only the cache type differs.
+
+| KV cache | HumanEval+ | MBPP+ | KL divergence from f16 | Same top token as f16 |
+|---|---|---|---|---|
+| f16 | 147 of 164 | 289 of 378 | | |
+| q8_0 | 147 of 164 | 287 of 378 | 0.0013 | 98.9% |
+| q4_0 | 147 of 164 | 288 of 378 | 0.0114 | 97.4% |
+| for scale: f16 again, with a different micro-batch size | | | 0.0015 | 99.0% |
+
+The two right-hand columns are from `llama-perplexity` on WikiText-2 and say how far the model's next-token
+probabilities move. The q8_0 and q4_0 rows compare runs that all used 32 tokens per micro-batch. The last row is a
+separate control and the yardstick: the f16 cache again, with 4 tokens per micro-batch instead of 32, which moves the
+probabilities as much as switching to q8_0 does. q4_0 moves them about nine times as far as q8_0. Perplexity itself
+changes by less than 0.2% in every row, far inside its own error.
+
+On these two coding benchmarks the three are level: no pair differs by more than two tasks, and none of the differences is
+statistically distinguishable. The text is not the same, though. With q4_0 the model wrote the same solution as with f16
+for 101 of the 164 HumanEval+ tasks and 191 of the 378 MBPP+ tasks; the rest were different programs that passed as often.
+
+What this does not cover: these are short prompts, one greedy answer each, with thinking off, at a 32,768-token context so
+that the f16 cache fits the card. It says nothing about quality deep into a long context or in tool-calling sessions, and
+nothing about other models. Commands and full tables: [receipts/rtx4090-kv-quality/](receipts/rtx4090-kv-quality/).
+
+What others have measured:
+
+- [llama.cpp #7412](https://github.com/ggml-org/llama.cpp/pull/7412): the first table of perplexity and KL divergence for
+  every combination of key and value type. Keys are far more sensitive than values, and q8_0 is close to f16.
+- [llama.cpp #21038](https://github.com/ggml-org/llama.cpp/pull/21038): since April 2026 llama.cpp rotates the data before
+  quantizing the cache, which improves q4_0; its table shows how much the loss varies from model to model.
+- [A benchmark across model families](https://localbench.substack.com/p/kv-cache-quantization-benchmark), April 2026.
+
 ## Limits
 
 - **"Identical output" is something we measured, card by card. It does not follow from the code.** llama.cpp
@@ -161,7 +196,8 @@ We own the RTX 8000s and one RTX 4090; the other cards were rented.
   tokens take a third to nine tenths of upstream's time. It does nothing for generation, which uses batches of
   1 to 4.
 - **Upstream PR [#31802](https://github.com/ggml-org/llama.cpp/pull/31802) is as fast as LANCE on an RTX 4090**
-  (x1.92 at 249K in our run) and used about 1 GB less memory. It does nothing on RTX 20-series cards.
+  (x1.92 at 249K in our run) and used about 1 GB less memory. It relies on a GPU feature that RTX 20-series
+  cards do not have; that is from reading its code, we have not run it on one.
 - **A plain `-c 262144` with an unquantized cache does not fit this model on a 24 GB or 32 GB card.** There is
   no out-of-the-box number to compare against; the comparison above is upstream with the same quantized cache.
 - **One model family, three cards.** Not run on the final code: an RTX 5090. Not measured at all: anything
