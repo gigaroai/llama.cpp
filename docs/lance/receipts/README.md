@@ -25,11 +25,6 @@ ran).
 | r1-diverge/kern_up_results.json | the same shapes with control | RTX 8000 | 2026-12-02 | 0df40737 | 1 |
 | r1-diverge/ppl_runs.json | perplexity runs (WikiText-2), on / off, f16 / q8_0 / q4_0 K/V | RTX 8000 | 2026-12-02 | b5ee7fd72 | 1 |
 | r1-diverge/ppl_kld.json | KL divergence between those runs | RTX 8000 | 2026-12-02 | b5ee7fd72 | 1 |
-| r1-h2h/summary.txt | counts of the single-op comparison with PR 31802 | RTX 8000 | 2026-12-02 | b5ee7fd72 | background |
-| r1-h2h/verdict-rtx8000.txt | the same per shape, as text | RTX 8000 | 2026-12-02 | b5ee7fd72 | background |
-| r1-h2h/timing-rtx8000.tsv | median time per shape and arm, kernel launched | RTX 8000 | 2026-12-02 | b5ee7fd72 | background |
-| r1-h2h/agreement-rtx8000.tsv | bit-identity and NMSE between the arms | RTX 8000 | 2026-12-02 | b5ee7fd72 | background |
-| r1-h2h/memory-rtx8000.tsv | peak memory at 250112 rows per arm | RTX 8000 | 2026-12-02 | b5ee7fd72 | background |
 | turing-prefetch/table.tsv | L2 prefetch on / off, three pairs per shape, q8_0, head size 256 | RTX 8000 | 2026-12-02 | 9352d275a | 3 |
 | turing-prefetch/tests.txt | FLASH_ATTN_EXT pass counts per switch arm | RTX 8000 | 2026-12-02 | 9352d275a | 3 |
 | rtx4090-staging/README.txt | arms and passes of the staging run | RTX 4090 | 2026-12-02 | 9352d275a | 2 |
