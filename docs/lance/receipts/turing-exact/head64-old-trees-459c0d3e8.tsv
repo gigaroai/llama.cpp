@@ -1,0 +1,21 @@
+head_size	type	kv_rows	queries	control_sha12	control_kernel	today_direct_sha12	today_direct_kernel	oldctl_sha12	oldctl_kernel	nov_sha12	nov_kernel	nov_ovr_sha12	nov_ovr_kernel	nov_off_sha12	nov_off_kernel	k_hash_same_all
+64	q4_0	8192	1	5647868ed7ff	vec	5647868ed7ff	vec	5647868ed7ff	vec	fef024cb4fff	direct[2x4]	fef024cb4fff	direct[2x4]	5647868ed7ff	vec	yes
+64	q4_0	8192	2	9507ad14c707	f16[2x4]	dcb98ce840c9	direct[2x4]	dcb98ce840c9	void flash_attn_ext_f16<64, 64, 2, 4, false, false	dcb98ce840c9	direct[2x4]	dcb98ce840c9	direct[2x4]	dcb98ce840c9	f16[2x4]	yes
+64	q4_0	8192	3	5fa9d7eab5b5	f16[4x4]	5fa9d7eab5b5	direct[4x4]	5fa9d7eab5b5	void flash_attn_ext_f16<64, 64, 4, 4, false, false	5fa9d7eab5b5	direct[4x4]	5fa9d7eab5b5	direct[4x4]	5fa9d7eab5b5	f16[4x4]	yes
+64	q4_0	8192	4	79cbf72cb2a9	f16[4x4]	79cbf72cb2a9	direct[4x4]	79cbf72cb2a9	void flash_attn_ext_f16<64, 64, 4, 4, false, false	79cbf72cb2a9	direct[4x4]	79cbf72cb2a9	direct[4x4]	79cbf72cb2a9	f16[4x4]	yes
+64	q4_0	8192	8	1012fda6f571	f16[8x4]	1012fda6f571	f16[8x4]	1012fda6f571	void flash_attn_ext_f16<64, 64, 8, 4, false, false	ee29c629879f	f16[8x4]	ee29c629879f	f16[8x4]	ee29c629879f	f16[8x4]	yes
+64	q4_0	8192	16	dff868d983e0	f16[8x4]	dff868d983e0	f16[8x4]	dff868d983e0	void flash_attn_ext_f16<64, 64, 8, 4, false, false	a03c6abbddd9	f16[8x4]	a03c6abbddd9	f16[8x4]	a03c6abbddd9	f16[8x4]	yes
+64	q4_0	8192	32	3b5f74aca227	f16[8x4]	3b5f74aca227	f16[8x4]	3b5f74aca227	void flash_attn_ext_f16<64, 64, 8, 4, false, false	e55b5b20c8e9	f16[8x4]	e55b5b20c8e9	f16[8x4]	e55b5b20c8e9	f16[8x4]	yes
+64	q4_0	8192	33	32478ce6a4dd	f16[8x4]	32478ce6a4dd	f16[8x4]	32478ce6a4dd	void flash_attn_ext_f16<64, 64, 8, 4, false, false	a2c0641dd5cd	f16[8x4]	a2c0641dd5cd	f16[8x4]	a2c0641dd5cd	f16[8x4]	yes
+64	q8_0	8192	1	2794d954ac07	vec	2794d954ac07	vec	2794d954ac07	vec	4573fb6c155f	direct[2x4]	4573fb6c155f	direct[2x4]	2794d954ac07	vec	yes
+64	q8_0	8192	2	3be105cf148e	f16[2x4]	8057f1100b1d	direct[2x4]	8057f1100b1d	void flash_attn_ext_f16<64, 64, 2, 4, false, false	8057f1100b1d	direct[2x4]	8057f1100b1d	direct[2x4]	8057f1100b1d	f16[2x4]	yes
+64	q8_0	8192	3	5adb74367402	f16[4x4]	5adb74367402	direct[4x4]	5adb74367402	void flash_attn_ext_f16<64, 64, 4, 4, false, false	5adb74367402	direct[4x4]	5adb74367402	direct[4x4]	5adb74367402	f16[4x4]	yes
+64	q8_0	8192	4	2a91bb512001	f16[4x4]	2a91bb512001	direct[4x4]	2a91bb512001	void flash_attn_ext_f16<64, 64, 4, 4, false, false	2a91bb512001	direct[4x4]	2a91bb512001	direct[4x4]	2a91bb512001	f16[4x4]	yes
+64	q8_0	8192	8	96c931525f15	f16[8x4]	41c5151c205d	direct[8x4]	96c931525f15	void flash_attn_ext_f16<64, 64, 8, 4, false, false	96c931525f15	direct[8x4]	96c931525f15	direct[8x4]	41c5151c205d	f16[8x4]	yes
+64	q8_0	8192	16	2ab911f71165	f16[8x4]	0f124ac1e43a	direct[8x4]	2ab911f71165	void flash_attn_ext_f16<64, 64, 8, 4, false, false	2ab911f71165	direct[8x4]	2ab911f71165	direct[8x4]	0f124ac1e43a	f16[8x4]	yes
+64	q8_0	8192	32	da42835b3736	f16[8x4]	99751d71faaf	direct[8x4]	da42835b3736	void flash_attn_ext_f16<64, 64, 8, 4, false, false	da42835b3736	direct[8x4]	da42835b3736	direct[8x4]	99751d71faaf	f16[8x4]	yes
+64	q8_0	8192	33	5b65a53fa95d	f16[8x4]	5b65a53fa95d	f16[8x4]	5b65a53fa95d	void flash_attn_ext_f16<64, 64, 8, 4, false, false	7d09e24a6d03	f16[8x4]	7d09e24a6d03	f16[8x4]	7d09e24a6d03	f16[8x4]	yes
+64	q8_0	131072	2	88bb02e78a63	f16[2x4]	a76a25b04fc6	direct[2x4]	a76a25b04fc6	void flash_attn_ext_f16<64, 64, 2, 4, false, false	a76a25b04fc6	direct[2x4]	a76a25b04fc6	direct[2x4]	a76a25b04fc6	f16[2x4]	yes
+64	q8_0	131072	16	24bcc3155f7e	f16[8x4]	ac92a2f6ff98	direct[8x4]	24bcc3155f7e	void flash_attn_ext_f16<64, 64, 8, 4, false, false	24bcc3155f7e	direct[8x4]	24bcc3155f7e	direct[8x4]	ac92a2f6ff98	f16[8x4]	yes
+128	q8_0	8192	2	66beb03174f2	f16[2x4]	66beb03174f2	direct[2x4]	66beb03174f2	void flash_attn_ext_f16<128, 128, 2, 4, false, fal	66beb03174f2	direct[2x4]	66beb03174f2	direct[2x4]	66beb03174f2	f16[2x4]	yes
+128	q8_0	8192	16	9e995c30cf29	f16[8x4]	9e995c30cf29	direct[8x4]	9e995c30cf29	void flash_attn_ext_f16<128, 128, 8, 4, false, fal	9e995c30cf29	direct[8x4]	9e995c30cf29	direct[8x4]	9e995c30cf29	f16[8x4]	yes
