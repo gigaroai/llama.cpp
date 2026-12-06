@@ -1,0 +1,40 @@
+# llama-server built from this tree with CUDA, using .devops/cuda.Dockerfile (target "server").
+# See DOCKER.md next to this file. Run from the repository root:
+#
+#   LANCE_MODEL_DIR=/path/to/models LANCE_MODEL_FILE=model.gguf \
+#       docker compose -f docs/lance/docker-compose.yml up --build
+
+services:
+  llama-server:
+    build:
+      context: ../..
+      dockerfile: .devops/cuda.Dockerfile
+      target: server
+      args:
+        # should match the CUDA version supported by the driver of the host
+        CUDA_VERSION: ${LANCE_CUDA_VERSION:-12.8.1}
+        # "default" builds for all supported architectures, a value such as "89-real" for one only
+        CUDA_DOCKER_ARCH: ${LANCE_CUDA_ARCH:-default}
+    image: local/llama.cpp:server-cuda-lance
+    ports:
+      - "${LANCE_PORT:-8080}:8080"
+    volumes:
+      - ${LANCE_MODEL_DIR:?set LANCE_MODEL_DIR to the directory with the GGUF file}:/models:ro
+    environment:
+      LLAMA_ARG_MODEL: /models/${LANCE_MODEL_FILE:?set LANCE_MODEL_FILE to the name of the GGUF file}
+      LLAMA_ARG_N_GPU_LAYERS: ${LANCE_N_GPU_LAYERS:-999}
+      LLAMA_ARG_CTX_SIZE: ${LANCE_CTX_SIZE:-0}
+      LLAMA_ARG_FLASH_ATTN: "on"
+      # type of the K/V cache: q8_0 and q4_0 are the types the MMA kernel reads directly
+      LLAMA_ARG_CACHE_TYPE_K: ${LANCE_KV_TYPE:-q8_0}
+      LLAMA_ARG_CACHE_TYPE_V: ${LANCE_KV_TYPE:-q8_0}
+      # what scripts/hiperf sets: also use the MMA kernel where the vec kernel is selected by default.
+      # Faster single-token decode, the output can differ slightly from upstream (docs/lance/DECISIONS.md #1).
+      # GGML_CUDA_FA_MMA_REROUTE_VEC: "1"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
