@@ -141,3 +141,25 @@ named. receipts: docs/lance/receipts/
 - Evidence: none needed; only the name changed, the content of the script is the same.
 - Cost: entry 1 names a script that no longer exists under that name.
 - Would change if: the switch that the script sets is renamed or removed.
+
+## 9. On Turing the direct q8_0 load with head size 256 stops at 28 queries
+
+- Decided: 2026-12-03. On Turing the built-in q8_0 limit with head size 256 is 28 queries. Other head sizes keep
+  32, q4_0 keeps 4, the limits from Ampere (entry 6) are unchanged. `GGML_CUDA_FA_Q8_MMA_MAX_QUERIES` still
+  overrides it. The rule is the one of entry 6: the largest measured count up to which every measured count is
+  bit-identical to control and not more than 3% slower at any row count.
+- Instead of: 32 for all head sizes, which predates these records; or 31, the largest count that keeps 32 out.
+- Evidence: RTX 8000, head size 256 (4 K/V heads, 6 query heads per K/V head), q8_0, direct load against
+  control, two passes. Time direct / control at 8192, 32768 and 131072 rows: 0.88 / 0.89 / 0.89 with 16 queries,
+  0.78 / 0.78 / 0.78 with 20, 0.93 / 0.91 / 0.91 with 24, 0.83 / 0.83 / 0.83 with 28, 1.07 / 1.09 / 1.10 with 32
+  (1.06 to 1.10 in each single pass). Head size 128 (8 K/V heads, 4 query heads each): 0.69 / 0.67 / 0.66 with
+  24 queries, 0.73 / 0.75 / 0.75 with 32. Results bit-identical to control in all 21 shapes.
+  receipts: docs/lance/receipts/turing-limit/
+- Cost: with 29, 30 and 31 queries the direct load is given up without having been measured. The ratio does not
+  fall evenly with the count (24 is closer to control than 20 and 28), so the counts between the measured ones
+  may be better or worse than their neighbours. Not measured: head size 64; any count other than 16, 20, 24, 28
+  and 32; head size 128 other than 24 and 32 queries; another Turing card; a K/V head layout other than the two
+  named; q4_0 on Turing above 4 queries (entry 4).
+- Would change if: 29, 30 or 31 queries are measured within the rule (raise it); a count up to 28 is measured to
+  differ from control or to be more than 3% slower on a Turing card (lower it); or head size 64 or 128 is
+  measured more than 3% slower up to 32 queries (then they get their own number).
