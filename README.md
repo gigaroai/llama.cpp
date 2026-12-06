@@ -20,6 +20,8 @@ Works on RTX 20-series and up. (We can't all afford to sell two kidneys and a li
 
 Daily driver in this lab since September 2026, in Qwen Code, on real projects.
 
+Theme song: [Dryer Core](https://youtu.be/K_6vbhXTOSQ)
+
 ---
 
 > **This is a fork of [llama.cpp](https://github.com/ggml-org/llama.cpp).** It adds one thing: with a quantized
