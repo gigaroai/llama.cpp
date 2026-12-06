@@ -132,3 +132,12 @@ named. receipts: docs/lance/receipts/
 - Cost: not re-run with the limits of entry 6 built in: HumanEval+ and MBPP+. The claim rests on the per-count
   single-op comparison of entry 6 and on `GGML_CUDA_FA_Q8_MMA_MAX_QUERIES=64` removing the single-op difference.
 - Would change if: any default-mode difference from control is found within the limits of entry 6.
+
+## 8. The wrapper script is named `scripts/hiperf`
+
+- Decided: 2026-12-03. `scripts/lance-warp` of entry 1 is renamed to `scripts/hiperf`. It does what it did
+  before: it sets `GGML_CUDA_FA_MMA_REROUTE_VEC=1` for the command it runs.
+- Instead of: keeping the name `scripts/lance-warp`.
+- Evidence: none needed; only the name changed, the content of the script is the same.
+- Cost: entry 1 names a script that no longer exists under that name.
+- Would change if: the switch that the script sets is renamed or removed.
