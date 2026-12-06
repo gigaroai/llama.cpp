@@ -704,12 +704,75 @@ template <typename T_KV>
 static constexpr __host__ __device__ int ggml_cuda_fattn_kv_ne2() {
     if constexpr (std::is_same_v<T_KV, half2>) {
         return 1;
+    } else if constexpr (std::is_same_v<T_KV, block_q4_0>) {
+        return QK4_0/2;
     } else if constexpr (std::is_same_v<T_KV, block_q8_0>) {
         return QK8_0/2;
     } else {
         static_assert(std::is_same_v<T_KV, void>, "bad type");
         return 0;
     }
+}
+
+// Like for q8_0 below. The conversion to FP16 calculates d*q - 8*d as float,
+// its result is never a negative zero and for an infinite d it is always NaN.
+static __device__ __forceinline__ void flash_attn_dequantize_block(const block_q4_0 * GGML_CUDA_RESTRICT x, half2 * GGML_CUDA_RESTRICT dst) {
+#if defined(FP16_AVAILABLE) && !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+    const half d = x->d;
+    uint16_t d_bits;
+    memcpy(&d_bits, &d, sizeof(half));
+    d_bits &= 0x7FFF;
+    if (d_bits == 0 || d_bits >= 0x7C00) {
+        const half2 fill = __half2half2(__ushort_as_half(d_bits == 0 ? 0x0000 : 0x7E00));
+#pragma unroll
+        for (int l = 0; l < QK4_0/2; ++l) {
+            dst[l] = fill;
+        }
+        return;
+    }
+
+    // Blocks are only aligned to 2 bytes.
+    uint32_t qs[QK4_0/8];
+#pragma unroll
+    for (int l = 0; l < QK4_0/2; l += 8) {
+        ggml_cuda_memcpy_1<8, 2>(qs + l/4, x->qs + l);
+    }
+
+    const half2 d2   = __half2half2(d);
+    const half2 bias = __half2half2(__ushort_as_half(0x6408)); // 1024 + 8
+
+#pragma unroll
+    for (int l = 0; l < QK4_0/8; ++l) {
+        // The low nibbles are the first half of the block, the high nibbles are the second half.
+#pragma unroll
+        for (int n = 0; n < 2; ++n) {
+            const uint32_t u   = (qs[l] >> (4*n)) & 0x0F0F0F0Fu;
+            const uint32_t u01 = __byte_perm(u, 0x64646464u, 0x4140);
+            const uint32_t u23 = __byte_perm(u, 0x64646464u, 0x4342);
+
+            half2 q01;
+            half2 q23;
+            memcpy(&q01, &u01, sizeof(half2));
+            memcpy(&q23, &u23, sizeof(half2));
+
+            q01 = __hmul2(d2, __hsub2(q01, bias));
+            q23 = __hmul2(d2, __hsub2(q23, bias));
+
+            // d*0 has the sign of d, clear it.
+            uint32_t r01;
+            uint32_t r23;
+            memcpy(&r01, &q01, sizeof(half2));
+            memcpy(&r23, &q23, sizeof(half2));
+            r01 &= (((u >>  0) & 0xFF) == 8 ? 0xFFFF0000u : 0xFFFFFFFFu) & (((u >>  8) & 0xFF) == 8 ? 0x0000FFFFu : 0xFFFFFFFFu);
+            r23 &= (((u >> 16) & 0xFF) == 8 ? 0xFFFF0000u : 0xFFFFFFFFu) & (((u >> 24) & 0xFF) == 8 ? 0x0000FFFFu : 0xFFFFFFFFu);
+            memcpy(dst + n*(QK4_0/4) + 2*l + 0, &r01, sizeof(half2));
+            memcpy(dst + n*(QK4_0/4) + 2*l + 1, &r23, sizeof(half2));
+        }
+    }
+#else
+    GGML_UNUSED_VARS(x, dst);
+    NO_DEVICE_CODE;
+#endif // defined(FP16_AVAILABLE) && !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
 }
 
 // Dequantize a whole block to FP16, the values are the same as when converting the data to FP16 beforehand.
@@ -1055,6 +1118,8 @@ template <ggml_type type>
 static __host__ __device__ auto ggml_cuda_fattn_kv_dtype() {
     if constexpr (type == GGML_TYPE_F16) {
         return half2{};
+    } else if constexpr (type == GGML_TYPE_Q4_0) {
+        return block_q4_0{};
     } else if constexpr (type == GGML_TYPE_Q8_0) {
         return block_q8_0{};
     } else {
