@@ -143,6 +143,34 @@ figures quoted under [The numbers](#the-numbers), and a needle-in-a-haystack ret
 
 We own the RTX 8000s and one RTX 4090; the other cards were rented.
 
+## Doesn't a q4_0 cache hurt quality?
+
+It changes the output. Whether that costs you anything depends on the model and on what you ask of it, so measure your own
+case. What we measured: Qwen3.8 27B, Q4_K_M weights, one RTX 4090, this branch, the three cache types and nothing else
+changed.
+
+| KV cache | HumanEval+ | MBPP+ | Perplexity against f16 | Same top token as f16 |
+|---|---|---|---|---|
+| f16 | 147 of 164 | 289 of 378 | | |
+| q8_0 | 147 of 164 | 287 of 378 | +0.56% | 98.9% |
+| q4_0 | 147 of 164 | 288 of 378 | +0.81% | 97.4% |
+
+On these two coding benchmarks the three are level: no pair differs by more than two tasks, and none of the differences is
+statistically distinguishable. The text is not the same, though. With q4_0 the model wrote the same solution as with f16
+for 101 of the 164 HumanEval+ tasks and 191 of the 378 MBPP+ tasks; the rest were different programs that passed as often.
+
+What this does not cover: these are short prompts, one greedy answer each, with thinking off, at a 32,768-token context so
+that the f16 cache fits the card. It says nothing about quality deep into a long context or in tool-calling sessions, and
+nothing about other models. Commands and full tables: [receipts/rtx4090-kv-quality/](receipts/rtx4090-kv-quality/).
+
+What others have measured:
+
+- [llama.cpp #7412](https://github.com/ggml-org/llama.cpp/pull/7412): the first table of perplexity and KL divergence for
+  every combination of key and value type. Keys are far more sensitive than values, and q8_0 is close to f16.
+- [llama.cpp #21038](https://github.com/ggml-org/llama.cpp/pull/21038): since April 2026 llama.cpp rotates the data before
+  quantizing the cache, which improves q4_0; its table shows how much the loss varies from model to model.
+- [A benchmark across model families](https://localbench.substack.com/p/kv-cache-quantization-benchmark), April 2026.
+
 ## Limits
 
 - **"Identical output" is something we measured, card by card. It does not follow from the code.** llama.cpp
