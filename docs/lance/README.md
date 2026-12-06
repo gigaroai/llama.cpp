@@ -146,8 +146,8 @@ We own the RTX 8000s and one RTX 4090; the other cards were rented.
 ## Doesn't a q4_0 cache hurt quality?
 
 It changes the output. Whether that costs you anything depends on the model and on what you ask of it, so measure your own
-case. What we measured: Qwen3.8 27B, Q4_K_M weights, one RTX 4090, this branch, with the cache type as the only thing that
-differs between the runs.
+case. What we measured: Qwen3.8 27B, Q4_K_M weights, this branch, in two separate sets of runs on two rented RTX 4090s: the
+coding benchmarks on one, the probability comparison on the other. Within each set only the cache type differs.
 
 | KV cache | HumanEval+ | MBPP+ | KL divergence from f16 | Same top token as f16 |
 |---|---|---|---|---|
@@ -156,8 +156,8 @@ differs between the runs.
 | q4_0 | 147 of 164 | 288 of 378 | 0.0114 | 97.4% |
 | for scale: f16 again, with a different micro-batch size | | | 0.0015 | 99.0% |
 
-The two right-hand columns are from `llama-perplexity` on WikiText-2 and say how far the model's next-token
-probabilities move. The last row is the yardstick: running the f16 cache with 4 tokens per micro-batch instead of 32
+The two right-hand columns are from `llama-perplexity` on WikiText-2, every run with 32 tokens per micro-batch, and say
+how far the model's next-token probabilities move. The last row is the yardstick: running the f16 cache with 4 tokens per micro-batch instead of 32
 moves them as much as switching to q8_0 does. q4_0 moves them about nine times as far. Perplexity itself changes by
 less than 0.2% in every row, far inside its own error.
 
