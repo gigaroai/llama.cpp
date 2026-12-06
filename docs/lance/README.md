@@ -185,7 +185,7 @@ is easiest to review.
 
 ## We tried MLX too
 
-The same trick on Apple's MLX bought next to nothing. Looking for it, we found a real synchronization bug in
+The same trick on Apple's MLX bought next to nothing. Looking for it, we found a synchronization bug in
 an MLX kernel and sent a fix, which was merged in under three days:
 [ml-explore/mlx-swift-lm #650](https://github.com/ml-explore/mlx-swift-lm/pull/650).
 
