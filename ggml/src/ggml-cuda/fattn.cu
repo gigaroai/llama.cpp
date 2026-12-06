@@ -574,6 +574,34 @@ static bool ggml_cuda_flash_attn_ext_mma_f16_shall_use_quant(const int cc, const
 #endif // defined(GGML_USE_HIP) || defined(GGML_USE_MUSA)
 }
 
+// Whether the MMA kernel that reads quantized K/V data directly stages it in shared memory with cp_async.
+// Only called for the kernels that have a variant with staging, see ggml_cuda_fattn_mma_may_stage_KV.
+bool ggml_cuda_flash_attn_ext_mma_f16_shall_stage_KV(const int cc, const ggml_tensor * dst) {
+    const ggml_tensor * Q = dst->src[0];
+    const ggml_tensor * K = dst->src[1];
+    const ggml_tensor * V = dst->src[2];
+
+    static const bool enabled = [] {
+        const char * env = getenv("GGML_CUDA_FA_MMA_KV_STAGING");
+        return env == nullptr || atoi(env) != 0;
+    }();
+    if (!enabled || !cp_async_available(cc) || dst->src[5] != nullptr) {
+        return false;
+    }
+
+    // for q4_0 the staging was only measured to be faster from 65536 K/V rows, the kernel needs more shared memory with it
+    if (K->type == GGML_TYPE_Q4_0 && (K->ne[1] < 65536 || Q->ne[3] != 1)) {
+        return false;
+    }
+
+    // cp_async copies 16 bytes at a time, all K/V rows must be aligned to that
+    uintptr_t alignment = (uintptr_t) K->data | (uintptr_t) V->data;
+    for (int i = 1; i < GGML_MAX_DIMS; ++i) {
+        alignment |= K->nb[i] | V->nb[i];
+    }
+    return alignment % 16 == 0;
+}
+
 static void ggml_cuda_flash_attn_ext_mma_f16(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
     const ggml_tensor * K = dst->src[1];
     const ggml_tensor * V = dst->src[2];

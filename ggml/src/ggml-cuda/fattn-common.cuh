@@ -1105,6 +1105,114 @@ struct flash_attn_load_tile_impl<warp_size, nwarps, I, J, stride_tile, false, oo
     }
 };
 
+// Staging of quantized K/V data: cp_async cannot fill the FP16 tile because the data is dequantized in registers.
+// Instead each warp copies the raw blocks that it dequantizes per pass, warp_size blocks of whole rows,
+// to one of 2 slots of its own in shared memory one pass ahead of dequantizing them.
+// The rows must be a multiple of 16 bytes and all K/V rows must be aligned to 16 bytes.
+template <typename T_src>
+static constexpr __host__ __device__ int flash_attn_stage_tile_nbytes(const int warp_size, const int nwarps) {
+    return nwarps * 2 * warp_size * (int) sizeof(T_src);
+}
+
+// The 2 slots of a warp in the shared memory for staging.
+template <int warp_size, typename T_src>
+static __device__ __forceinline__ char * flash_attn_stage_tile_slots(char * const tile_stage) {
+    return tile_stage + threadIdx.y * (2 * warp_size * (int) sizeof(T_src));
+}
+
+// Copies the blocks that a warp dequantizes per pass to a slot as one cp_async group, i_KV_0 is the first K/V row of the pass.
+template <int warp_size, int J, typename T_src>
+static __device__ __forceinline__ void flash_attn_stage_tile_issue(
+        const T_src * const __restrict__ KV, const int stride_KV, const int i_KV_0, const unsigned int slot_32) {
+    constexpr int cpy_nb = 16;
+    constexpr int preload = 64;
+
+    constexpr int blocks_per_row = J / (2*ggml_cuda_fattn_kv_ne2<T_src>());
+    constexpr int stride_i = warp_size / blocks_per_row;
+    constexpr int row_nb = blocks_per_row * (int) sizeof(T_src);
+    static_assert(row_nb % cpy_nb == 0 && row_nb/cpy_nb <= warp_size, "bad J");
+
+    // One thread per 16 bytes of a row, the other threads only commit an empty group.
+    const int k = threadIdx.x;
+    if (k < row_nb/cpy_nb) {
+#pragma unroll
+        for (int i = 0; i < stride_i; ++i) {
+            const int64_t i_KV = i_KV_0 + threadIdx.y*stride_i + i;
+            cp_async_cg_16<preload>(slot_32 + i*row_nb + k*cpy_nb, (const char *) (KV + i_KV*stride_KV) + k*cpy_nb);
+        }
+    }
+    cp_async_commit_group();
+}
+
+// Like flash_attn_load_tile for quantized K/V data but the blocks are dequantized from the slots of the warp.
+// The first pass of the tile must already be staged in the first slot, each pass stages the next one in the other slot.
+// With stage_next the last pass stages the first pass of the tile that is loaded next, k_VKQ_0_next of KV_next.
+// tile_stage has flash_attn_stage_tile_nbytes bytes, only warp level synchronization is needed for it.
+template <int warp_size, int nwarps, int I, int J, int stride_tile, bool use_swizzle, bool stage_next, typename T_src>
+static __device__ __forceinline__ void flash_attn_load_tile_staged(
+        const T_src * const __restrict__ KV, half2 * const __restrict__ tile_KV, const int stride_KV, const int k_VKQ_0,
+        const T_src * const KV_next, const int stride_KV_next, const int k_VKQ_0_next, char * const tile_stage) {
+    constexpr int cpy_nb = 16;
+    constexpr int cpy_ne = cpy_nb / 4;
+    constexpr int block_ne2 = ggml_cuda_fattn_kv_ne2<T_src>();
+
+    static_assert(block_ne2 % cpy_ne == 0, "bad block size");
+    static_assert(J % (2*block_ne2) == 0, "bad J");
+
+    // The same assignment of blocks and rows to threads as without staging.
+    constexpr int blocks_per_row = J / (2*block_ne2);
+    static_assert(warp_size % blocks_per_row == 0, "bad J");
+    constexpr int stride_i = warp_size / blocks_per_row;
+    constexpr int row_nb   = blocks_per_row * (int) sizeof(T_src);
+    constexpr int slot_nb  = stride_i * row_nb;
+
+    // The number of passes is even, so the first pass of each tile uses the first slot.
+    static_assert(I % (2*nwarps*stride_i) == 0, "bad I");
+
+    static_assert(slot_nb == warp_size * (int) sizeof(T_src), "bad slot size");
+    char * const slots = flash_attn_stage_tile_slots<warp_size, T_src>(tile_stage);
+    const unsigned int slots_32 = ggml_cuda_cvta_generic_to_shared(slots);
+
+    const int ib = threadIdx.x % blocks_per_row;
+    const int ir = threadIdx.x / blocks_per_row;
+
+#pragma unroll
+    for (int i0 = 0; i0 < I; i0 += nwarps*stride_i) {
+        const int i    = i0 + threadIdx.y*stride_i + ir;
+        const int slot = (i0 / (nwarps*stride_i)) % 2;
+
+        if (i0 + nwarps*stride_i < I) {
+            flash_attn_stage_tile_issue<warp_size, J, T_src>(KV, stride_KV, k_VKQ_0 + i0 + nwarps*stride_i, slots_32 + (1 - slot)*slot_nb);
+            cp_async_wait_group<1>();
+        } else if constexpr (stage_next) {
+            flash_attn_stage_tile_issue<warp_size, J, T_src>(KV_next, stride_KV_next, k_VKQ_0_next, slots_32 + (1 - slot)*slot_nb);
+            cp_async_wait_group<1>();
+        } else {
+            cp_async_wait_group<0>();
+        }
+        ggml_cuda_syncwarp();
+
+        __align__(16) half2 tmp[block_ne2];
+        flash_attn_dequantize_block((const T_src *) (slots + slot*slot_nb + ir*row_nb) + ib, tmp);
+        ggml_cuda_syncwarp(); // The next pass copies to this slot.
+
+#pragma unroll
+        for (int l = 0; l < block_ne2; l += cpy_ne) {
+            const int k = ib*block_ne2 + l;
+
+            half2 * dst;
+            if constexpr (use_swizzle) {
+                dst = ggml_cuda_mma::swizzle<stride_tile>(tile_KV, i*stride_tile + k, i);
+            } else {
+                dst = tile_KV + i*stride_tile + k;
+            }
+
+            ggml_cuda_memcpy_1<cpy_nb>(dst, tmp + l);
+        }
+    }
+    GGML_UNUSED_VARS(KV_next, stride_KV_next, k_VKQ_0_next);
+}
+
 template <int warp_size, int nwarps, int I, int J, int stride_tile, bool use_cp_async, bool oob_check, bool use_sparse, bool KV_indirection, bool use_swizzle, typename T_src, typename T_dst>
 static __device__ __forceinline__ void flash_attn_load_tile(
         const T_src * const __restrict__ KV, T_dst * const __restrict__ tile_KV, const int D2, const int stride_KV,
