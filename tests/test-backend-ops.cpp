@@ -10683,6 +10683,41 @@ struct test_flash_attn_ext_odd_pitch : public test_flash_attn_ext {
     }
 };
 
+// q8_0 K/V with head size 256 as views of a buffer that has 2 more blocks per row, so the rows are a multiple of 4 but not of 16 bytes
+struct test_flash_attn_ext_unaligned_rows : public test_flash_attn_ext {
+    test_flash_attn_ext_unaligned_rows()
+        : test_flash_attn_ext(256, 256, 2, {4, 1}, 512, 4, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q8_0) {}
+
+    std::string vars() override {
+        return test_flash_attn_ext::vars() + ",unaligned_rows=1";
+    }
+
+    ggml_tensor * build_graph(ggml_context * ctx) override {
+        ggml_tensor * q = ggml_new_tensor_4d(ctx, GGML_TYPE_F32, hsk, nb, nh*nr23[0], nr23[1]);
+        ggml_set_name(q, "q");
+
+        auto const &create_view = [&](ggml_type type, int64_t hs) -> ggml_tensor * {
+            ggml_tensor * t0 = ggml_new_tensor_4d(ctx, type, hs + 2*ggml_blck_size(type), kv, nh, nr23[1]);
+            return ggml_view_4d(ctx, t0, hs, kv, nh, nr23[1], t0->nb[1], t0->nb[2], t0->nb[3], 0);
+        };
+
+        ggml_tensor * k = create_view(type_K, hsk);
+        ggml_set_name(k, "k");
+
+        ggml_tensor * v = create_view(type_V, hsv);
+        ggml_set_name(v, "v");
+
+        ggml_tensor * m = ggml_new_tensor_4d(ctx, GGML_TYPE_F16, kv, nb, 1, nr23[1]);
+        ggml_set_name(m, "m");
+
+        ggml_tensor * out = ggml_flash_attn_ext(ctx, q, k, v, m, 1.0f/sqrtf(hsk), max_bias, logit_softcap);
+        ggml_prec_set_acc(out, prec);
+        ggml_set_name(out, "out");
+
+        return out;
+    }
+};
+
 // GGML_OP_FLASH_ATTN_EXT with kv_rows: each q slice attends to its own list of K/V cache rows
 struct test_flash_attn_ext_kv_rows : public test_case {
     const int64_t hs;
@@ -15464,6 +15499,14 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
         test_cases.emplace_back(new test_flash_attn_ext_odd_pitch(type_KV, false, true));
         test_cases.emplace_back(new test_flash_attn_ext_odd_pitch(type_KV, true,  true));
     }
+    // q8_0 KV with head size 256, 4 queries and GQA ratios 2, 4, 8: CUDA stages the KV data or hints it to L2 while loading it
+    for (int nr2 : { 2, 4, 8, }) {
+        test_cases.emplace_back(new test_flash_attn_ext(256, 256, 4, {nr2, 1}, 1024, 4, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q8_0));
+    }
+    // the same with a logit softcap, with 2 sequences and with KV rows that are not aligned to 16 bytes
+    test_cases.emplace_back(new test_flash_attn_ext(256, 256, 4, {4, 1}, 1024, 4, true, false, 0, 30.0f, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q8_0));
+    test_cases.emplace_back(new test_flash_attn_ext(256, 256, 2, {4, 2}, 2048, 3, true, false, 0, 0,     GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q8_0));
+    test_cases.emplace_back(new test_flash_attn_ext_unaligned_rows());
 
     // Dense Q8 KV pre-dequantization: both query thresholds and a partial final tile.
     test_cases.emplace_back(new test_flash_attn_ext(64, 64, 1, {8, 1}, 4096, 1024, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q8_0, {0, 2, 1, 3}, false));
