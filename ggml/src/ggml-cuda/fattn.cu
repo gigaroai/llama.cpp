@@ -5,6 +5,8 @@
 #include "fattn-vec.cuh"
 #include "fattn.cuh"
 
+#include <cerrno>
+
 #if !defined(GGML_USE_MUSA)
 
 // one list per group of ncols1 queries: a column is selected if any query of the group can see it
@@ -509,6 +511,25 @@ static void ggml_cuda_flash_attn_ext_mma_f16_switch_head_size_quant(ggml_backend
     }
 }
 
+#if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+// The number of queries up to which the MMA kernel reads quantized K/V data directly if it is set with an environment variable,
+// else 0. For measuring where the limit should be. Any number of queries can be set: the kernels are compiled for all tile sizes
+// (ncols1, ncols2) that ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1 selects, more queries only need more tiles.
+static int64_t ggml_cuda_flash_attn_ext_mma_f16_get_env_max_queries(const char * name) {
+    const char * env = getenv(name);
+    if (env == nullptr) {
+        return 0;
+    }
+    char * end = nullptr;
+    errno = 0;
+    const long long n_queries = strtoll(env, &end, 10);
+    if (end == env || *end != '\0' || errno != 0 || n_queries <= 0) {
+        GGML_ABORT("%s=\"%s\" is not a positive integer", name, env);
+    }
+    return n_queries;
+}
+#endif // !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+
 // Whether the MMA kernel reads quantized K/V data directly instead of from a conversion to FP16.
 // Only on NVIDIA GPUs and only for the ops that the template instances and performance measurements cover.
 static bool ggml_cuda_flash_attn_ext_mma_f16_shall_use_quant(const int cc, const ggml_tensor * dst) {
@@ -535,8 +556,9 @@ static bool ggml_cuda_flash_attn_ext_mma_f16_shall_use_quant(const int cc, const
             if (!GGML_CUDA_FA_Q4_0_Q4_0 || !enabled) {
                 return false;
             }
+            static const int64_t n_batch_max_env = ggml_cuda_flash_attn_ext_mma_f16_get_env_max_queries("GGML_CUDA_FA_Q4_MMA_MAX_QUERIES");
             // with more queries the conversion was only measured to be slower for head size 128 from Ampere
-            n_batch_max = ampere_mma_available(cc) && K->ne[0] == 128 ? 64 : 4;
+            n_batch_max = n_batch_max_env > 0 ? n_batch_max_env : (ampere_mma_available(cc) && K->ne[0] == 128 ? 64 : 4);
         } break;
         case GGML_TYPE_Q8_0: {
             static const bool enabled = [] {
@@ -546,7 +568,8 @@ static bool ggml_cuda_flash_attn_ext_mma_f16_shall_use_quant(const int cc, const
             if (!GGML_CUDA_FA_Q8_0_Q8_0 || !enabled) {
                 return false;
             }
-            n_batch_max = ampere_mma_available(cc) ? 128 : 32;
+            static const int64_t n_batch_max_env = ggml_cuda_flash_attn_ext_mma_f16_get_env_max_queries("GGML_CUDA_FA_Q8_MMA_MAX_QUERIES");
+            n_batch_max = n_batch_max_env > 0 ? n_batch_max_env : (ampere_mma_available(cc) ? 128 : 32);
         } break;
         default:
             return false;
