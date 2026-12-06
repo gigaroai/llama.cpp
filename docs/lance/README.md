@@ -146,18 +146,20 @@ We own the RTX 8000s and one RTX 4090; the other cards were rented.
 ## Doesn't a q4_0 cache hurt quality?
 
 It changes the output. Whether that costs you anything depends on the model and on what you ask of it, so measure your own
-case. What we measured: Qwen3.8 27B, Q4_K_M weights, one RTX 4090, this branch. In the coding runs the cache type is the
-only thing that differs between the three.
+case. What we measured: Qwen3.8 27B, Q4_K_M weights, one RTX 4090, this branch, with the cache type as the only thing that
+differs between the runs.
 
-| KV cache | HumanEval+ | MBPP+ | Perplexity against f16 | Same top token as f16 |
+| KV cache | HumanEval+ | MBPP+ | KL divergence from f16 | Same top token as f16 |
 |---|---|---|---|---|
 | f16 | 147 of 164 | 289 of 378 | | |
-| q8_0 | 147 of 164 | 287 of 378 | +0.56% | 98.9% |
-| q4_0 | 147 of 164 | 288 of 378 | +0.81% | 97.4% |
+| q8_0 | 147 of 164 | 287 of 378 | 0.0013 | 98.9% |
+| q4_0 | 147 of 164 | 288 of 378 | 0.0114 | 97.4% |
+| for scale: f16 again, with a different micro-batch size | | | 0.0015 | 99.0% |
 
-The two right-hand columns come from separate perplexity runs, and those are not as clean a comparison: the q4_0 run
-used a micro-batch of 4 tokens where the f16 and q8_0 runs used 32, so part of the q4_0 difference there may come from
-the batch size and not from the cache type.
+The two right-hand columns are from `llama-perplexity` on WikiText-2 and say how far the model's next-token
+probabilities move. The last row is the yardstick: running the f16 cache with 4 tokens per micro-batch instead of 32
+moves them as much as switching to q8_0 does. q4_0 moves them about nine times as far. Perplexity itself changes by
+less than 0.2% in every row, far inside its own error.
 
 On these two coding benchmarks the three are level: no pair differs by more than two tasks, and none of the differences is
 statistically distinguishable. The text is not the same, though. With q4_0 the model wrote the same solution as with f16
@@ -193,7 +195,8 @@ What others have measured:
   tokens take a third to nine tenths of upstream's time. It does nothing for generation, which uses batches of
   1 to 4.
 - **Upstream PR [#31802](https://github.com/ggml-org/llama.cpp/pull/31802) is as fast as LANCE on an RTX 4090**
-  (x1.92 at 249K in our run) and used about 1 GB less memory. It does nothing on RTX 20-series cards.
+  (x1.92 at 249K in our run) and used about 1 GB less memory. It relies on a GPU feature that RTX 20-series
+  cards do not have; that is from reading its code, we have not run it on one.
 - **A plain `-c 262144` with an unquantized cache does not fit this model on a 24 GB or 32 GB card.** There is
   no out-of-the-box number to compare against; the comparison above is upstream with the same quantized cache.
 - **One model family, three cards.** Not run on the final code: an RTX 5090. Not measured at all: anything
