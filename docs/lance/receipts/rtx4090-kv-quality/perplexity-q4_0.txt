@@ -1,0 +1,69 @@
+0.00.755.901 W model has unused tensor blk.64.attn_norm.weight (size = 20480 bytes) -- ignoring
+0.00.755.915 W model has unused tensor blk.64.post_attention_norm.weight (size = 20480 bytes) -- ignoring
+0.00.755.943 W model has unused tensor blk.64.attn_q.weight (size = 35389440 bytes) -- ignoring
+0.00.755.965 W model has unused tensor blk.64.attn_k.weight (size = 2949120 bytes) -- ignoring
+0.00.755.986 W model has unused tensor blk.64.attn_v.weight (size = 4300800 bytes) -- ignoring
+0.00.756.017 W model has unused tensor blk.64.attn_output.weight (size = 17694720 bytes) -- ignoring
+0.00.756.039 W model has unused tensor blk.64.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.00.756.043 W model has unused tensor blk.64.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.00.756.047 W model has unused tensor blk.64.ffn_gate.weight (size = 50135040 bytes) -- ignoring
+0.00.756.069 W model has unused tensor blk.64.ffn_down.weight (size = 73113600 bytes) -- ignoring
+0.00.756.090 W model has unused tensor blk.64.ffn_up.weight (size = 50135040 bytes) -- ignoring
+0.00.756.112 W model has unused tensor blk.64.nextn.eh_proj.weight (size = 29491200 bytes) -- ignoring
+0.00.756.134 W model has unused tensor blk.64.nextn.enorm.weight (size = 20480 bytes) -- ignoring
+0.00.756.138 W model has unused tensor blk.64.nextn.hnorm.weight (size = 20480 bytes) -- ignoring
+0.00.756.168 W model has unused tensor blk.64.nextn.shared_head_norm.weight (size = 20480 bytes) -- ignoring
+0.03.368.438 I cmn          init: llama threadpool init, n_threads = 32
+0.03.444.356 I 
+0.03.444.496 I system_info: n_threads = 32 (n_threads_batch = 32) / 64 | CUDA : ARCHS = 890 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.04.380.774 I kl_divergence: computing over 6 chunks, n_ctx=8192, batch_size=2048, n_seq=1
+0.51.798.671 I kl_divergence: 47.42 seconds per pass - ETA 4.73 minutes
+
+chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+   1       7.1322 ±    0.2721       0.00161 ±    0.00114       0.00212 ±    0.00007     1.169 ±  0.039 %    97.680 ±  0.235 %
+   2       4.9317 ±    0.1233       0.00336 ±    0.00091       0.00296 ±    0.00016     1.697 ±  0.118 %    97.705 ±  0.165 %
+   3       6.5040 ±    0.1614       0.01852 ±    0.00311       0.01866 ±    0.00339     3.014 ±  0.300 %    97.021 ±  0.153 %
+   4       6.4287 ±    0.1332       0.01454 ±    0.00235       0.01462 ±    0.00254     2.706 ±  0.251 %    97.228 ±  0.128 %
+   5       6.1189 ±    0.1116       0.01229 ±    0.00192       0.01255 ±    0.00205     2.643 ±  0.225 %    97.343 ±  0.112 %
+   6       6.1764 ±    0.1018       0.00806 ±    0.00164       0.01125 ±    0.00171     2.553 ±  0.197 %    97.440 ±  0.101 %
+
+====== Perplexity statistics ======
+Mean PPL(Q)                   :   6.176363 ±   0.101785
+Mean PPL(base)                :   6.126791 ±   0.099533
+Cor(ln(PPL(Q)), ln(PPL(base))):  99.51%
+Mean ln(PPL(Q)/PPL(base))     :   0.008058 ±   0.001638
+Mean PPL(Q)/PPL(base)         :   1.008091 ±   0.001651
+Mean PPL(Q)-PPL(base)         :   0.049571 ±   0.010222
+
+====== KL divergence statistics ======
+Mean    KLD:   0.011252 ±   0.001710
+Maximum KLD:  20.645636
+99.9%   KLD:   1.859370
+99.0%   KLD:   0.050725
+95.0%   KLD:   0.012609
+90.0%   KLD:   0.007179
+Median  KLD:   0.001265
+10.0%   KLD:   0.000015
+ 5.0%   KLD:   0.000003
+ 1.0%   KLD:  -0.000000
+ 0.1%   KLD:  -0.000006
+Minimum KLD:  -0.000050
+
+====== Token probability statistics ======
+Mean    Δp: -0.086 ± 0.016 %
+Maximum Δp: 99.954%
+99.9%   Δp: 12.751%
+99.0%   Δp:  4.726%
+95.0%   Δp:  1.943%
+90.0%   Δp:  1.100%
+75.0%   Δp:  0.190%
+Median  Δp: -0.000%
+25.0%   Δp: -0.278%
+10.0%   Δp: -1.273%
+ 5.0%   Δp: -2.189%
+ 1.0%   Δp: -5.472%
+ 0.1%   Δp: -17.759%
+Minimum Δp: -99.249%
+RMS Δp    :  2.553 ± 0.197 %
+Same top p: 97.440 ± 0.101 %
+

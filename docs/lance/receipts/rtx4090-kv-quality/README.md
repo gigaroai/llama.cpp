@@ -28,7 +28,7 @@ top_k 1, at most 768 new tokens. "base" counts the original tests, "+" the exten
 McNemar test on the tasks where exactly one of the two runs passes.
 
 Perplexity and KL divergence: `llama-perplexity`, WikiText-2 test, 6 chunks of 8192 tokens, `-ub 32` (f16, q8_0) and `-ub 4`
-(q4_0), against the logits of the f16 run. Logs: `f16.log`, `q8_0.log`, `q4_0.log`.
+(q4_0), against the logits of the f16 run. Logs: `perplexity-f16.txt`, `perplexity-q8_0.txt`, `perplexity-q4_0.txt`.
 
 | KV | PPL / PPL(f16) | mean KLD | 99.9% KLD | same top token | RMS change in token probability |
 |---|---|---|---|---|---|
