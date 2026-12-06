@@ -156,10 +156,11 @@ coding benchmarks on one, the probability comparison on the other. Within each s
 | q4_0 | 147 of 164 | 288 of 378 | 0.0114 | 97.4% |
 | for scale: f16 again, with a different micro-batch size | | | 0.0015 | 99.0% |
 
-The two right-hand columns are from `llama-perplexity` on WikiText-2, every run with 32 tokens per micro-batch, and say
-how far the model's next-token probabilities move. The last row is the yardstick: running the f16 cache with 4 tokens per micro-batch instead of 32
-moves them as much as switching to q8_0 does. q4_0 moves them about nine times as far. Perplexity itself changes by
-less than 0.2% in every row, far inside its own error.
+The two right-hand columns are from `llama-perplexity` on WikiText-2 and say how far the model's next-token
+probabilities move. The q8_0 and q4_0 rows compare runs that all used 32 tokens per micro-batch. The last row is a
+separate control and the yardstick: the f16 cache again, with 4 tokens per micro-batch instead of 32, which moves the
+probabilities as much as switching to q8_0 does. q4_0 moves them about nine times as far as q8_0. Perplexity itself
+changes by less than 0.2% in every row, far inside its own error.
 
 On these two coding benchmarks the three are level: no pair differs by more than two tasks, and none of the differences is
 statistically distinguishable. The text is not the same, though. With q4_0 the model wrote the same solution as with f16
