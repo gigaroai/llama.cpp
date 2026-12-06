@@ -1,0 +1,145 @@
+card	head	type	kv_rows	queries	next_kernel	identical_both_passes	ratio_pass1	ratio_pass2
+RTX 4090	256	q4_0	32768	1	vec	yes	1.008	1.004
+RTX 4090	256	q4_0	32768	4	direct	yes	0.175	0.175
+RTX 4090	256	q4_0	32768	8	direct	yes	0.229	0.228
+RTX 4090	256	q4_0	32768	16	direct	yes	0.408	0.408
+RTX 4090	256	q4_0	32768	28	direct	yes	0.702	0.702
+RTX 4090	256	q4_0	32768	32	direct	yes	0.706	0.705
+RTX 4090	256	q4_0	131072	1	vec	yes	1.000	0.997
+RTX 4090	256	q4_0	131072	4	direct	yes	0.193	0.193
+RTX 4090	256	q4_0	131072	8	direct	yes	0.215	0.215
+RTX 4090	256	q4_0	131072	16	direct	yes	0.382	0.383
+RTX 4090	256	q4_0	131072	28	direct	yes	0.683	0.681
+RTX 4090	256	q4_0	131072	32	direct	yes	0.680	0.680
+RTX 4090	256	q8_0	32768	1	vec	yes	0.987	1.004
+RTX 4090	256	q8_0	32768	4	direct	yes	0.209	0.209
+RTX 4090	256	q8_0	32768	8	direct	yes	0.289	0.289
+RTX 4090	256	q8_0	32768	16	direct	yes	0.376	0.376
+RTX 4090	256	q8_0	32768	28	direct	yes	0.603	0.606
+RTX 4090	256	q8_0	32768	32	direct	yes	0.613	0.610
+RTX 4090	256	q8_0	131072	1	vec	yes	1.001	0.997
+RTX 4090	256	q8_0	131072	4	direct	yes	0.220	0.219
+RTX 4090	256	q8_0	131072	8	direct	yes	0.228	0.228
+RTX 4090	256	q8_0	131072	16	direct	yes	0.321	0.322
+RTX 4090	256	q8_0	131072	28	direct	yes	0.565	0.565
+RTX 4090	256	q8_0	131072	32	direct	yes	0.566	0.565
+RTX 4090	128	q4_0	32768	1	vec	yes	1.000	1.002
+RTX 4090	128	q4_0	32768	4	direct	yes	0.139	0.139
+RTX 4090	128	q4_0	32768	8	direct	yes	0.159	0.158
+RTX 4090	128	q4_0	32768	16	direct	yes	0.217	0.217
+RTX 4090	128	q4_0	32768	28	direct	yes	0.390	0.390
+RTX 4090	128	q4_0	32768	32	direct	yes	0.393	0.393
+RTX 4090	128	q4_0	131072	1	vec	yes	1.004	0.994
+RTX 4090	128	q4_0	131072	4	direct	yes	0.189	0.189
+RTX 4090	128	q4_0	131072	8	direct	yes	0.196	0.196
+RTX 4090	128	q4_0	131072	16	direct	yes	0.227	0.227
+RTX 4090	128	q4_0	131072	28	direct	yes	0.399	0.398
+RTX 4090	128	q4_0	131072	32	direct	yes	0.401	0.399
+RTX 4090	128	q8_0	32768	1	vec	yes	0.982	0.999
+RTX 4090	128	q8_0	32768	4	direct	yes	0.124	0.122
+RTX 4090	128	q8_0	32768	8	direct	yes	0.161	0.161
+RTX 4090	128	q8_0	32768	16	direct	yes	0.255	0.255
+RTX 4090	128	q8_0	32768	28	direct	yes	0.373	0.374
+RTX 4090	128	q8_0	32768	32	direct	yes	0.375	0.377
+RTX 4090	128	q8_0	131072	1	vec	yes	1.002	0.987
+RTX 4090	128	q8_0	131072	4	direct	yes	0.213	0.213
+RTX 4090	128	q8_0	131072	8	direct	yes	0.215	0.215
+RTX 4090	128	q8_0	131072	16	direct	yes	0.227	0.227
+RTX 4090	128	q8_0	131072	28	direct	yes	0.321	0.322
+RTX 4090	128	q8_0	131072	32	direct	yes	0.323	0.326
+RTX 4090	64	q4_0	32768	1	vec	yes	0.998	0.998
+RTX 4090	64	q4_0	32768	4	direct	yes	0.227	0.227
+RTX 4090	64	q4_0	32768	8	direct	yes	0.263	0.264
+RTX 4090	64	q4_0	32768	16	direct	yes	0.343	0.343
+RTX 4090	64	q4_0	32768	28	direct	yes	0.506	0.506
+RTX 4090	64	q4_0	32768	32	direct	yes	0.512	0.512
+RTX 4090	64	q4_0	131072	1	vec	yes	1.004	1.009
+RTX 4090	64	q4_0	131072	4	direct	yes	0.122	0.122
+RTX 4090	64	q4_0	131072	8	direct	yes	0.159	0.159
+RTX 4090	64	q4_0	131072	16	direct	yes	0.227	0.225
+RTX 4090	64	q4_0	131072	28	direct	yes	0.408	0.408
+RTX 4090	64	q4_0	131072	32	direct	yes	0.408	0.408
+RTX 4090	64	q8_0	32768	1	vec	yes	0.996	1.002
+RTX 4090	64	q8_0	32768	4	direct	yes	0.176	0.177
+RTX 4090	64	q8_0	32768	8	direct	yes	0.210	0.211
+RTX 4090	64	q8_0	32768	16	direct	yes	0.287	0.287
+RTX 4090	64	q8_0	32768	28	direct	yes	0.447	0.447
+RTX 4090	64	q8_0	32768	32	direct	yes	0.448	0.447
+RTX 4090	64	q8_0	131072	1	vec	yes	1.013	1.016
+RTX 4090	64	q8_0	131072	4	direct	yes	0.225	0.226
+RTX 4090	64	q8_0	131072	8	direct	yes	0.228	0.228
+RTX 4090	64	q8_0	131072	16	direct	yes	0.240	0.240
+RTX 4090	64	q8_0	131072	28	direct	yes	0.371	0.371
+RTX 4090	64	q8_0	131072	32	direct	yes	0.371	0.373
+Quadro RTX 8000	256	q4_0	32768	1	vec	yes	0.993	1.001
+Quadro RTX 8000	256	q4_0	32768	4	direct	yes	0.496	0.491
+Quadro RTX 8000	256	q4_0	32768	8	conversion	yes	0.996	1.001
+Quadro RTX 8000	256	q4_0	32768	16	conversion	yes	1.000	1.003
+Quadro RTX 8000	256	q4_0	32768	28	conversion	yes	0.998	1.000
+Quadro RTX 8000	256	q4_0	32768	32	conversion	yes	0.999	1.000
+Quadro RTX 8000	256	q4_0	131072	1	vec	yes	0.988	1.000
+Quadro RTX 8000	256	q4_0	131072	4	direct	yes	0.492	0.492
+Quadro RTX 8000	256	q4_0	131072	8	conversion	yes	1.001	1.000
+Quadro RTX 8000	256	q4_0	131072	16	conversion	yes	0.999	1.000
+Quadro RTX 8000	256	q4_0	131072	28	conversion	yes	0.999	1.000
+Quadro RTX 8000	256	q4_0	131072	32	conversion	yes	1.001	0.995
+Quadro RTX 8000	256	q8_0	32768	1	vec	yes	1.002	1.005
+Quadro RTX 8000	256	q8_0	32768	4	direct	yes	0.377	0.374
+Quadro RTX 8000	256	q8_0	32768	8	direct	yes	0.663	0.665
+Quadro RTX 8000	256	q8_0	32768	16	direct	yes	0.903	0.902
+Quadro RTX 8000	256	q8_0	32768	28	direct	yes	0.854	0.851
+Quadro RTX 8000	256	q8_0	32768	32	conversion	yes	1.000	0.999
+Quadro RTX 8000	256	q8_0	131072	1	vec	yes	1.003	0.999
+Quadro RTX 8000	256	q8_0	131072	4	direct	yes	0.356	0.357
+Quadro RTX 8000	256	q8_0	131072	8	direct	yes	0.660	0.660
+Quadro RTX 8000	256	q8_0	131072	16	direct	yes	0.899	0.899
+Quadro RTX 8000	256	q8_0	131072	28	direct	yes	0.849	0.851
+Quadro RTX 8000	256	q8_0	131072	32	conversion	yes	1.001	0.999
+Quadro RTX 8000	128	q4_0	32768	1	vec	yes	1.001	0.997
+Quadro RTX 8000	128	q4_0	32768	4	direct	yes	0.265	0.264
+Quadro RTX 8000	128	q4_0	32768	8	conversion	yes	0.999	0.999
+Quadro RTX 8000	128	q4_0	32768	16	conversion	yes	0.998	0.998
+Quadro RTX 8000	128	q4_0	32768	28	conversion	yes	1.003	1.000
+Quadro RTX 8000	128	q4_0	32768	32	conversion	yes	1.003	1.000
+Quadro RTX 8000	128	q4_0	131072	1	vec	yes	0.999	0.999
+Quadro RTX 8000	128	q4_0	131072	4	direct	yes	0.247	0.247
+Quadro RTX 8000	128	q4_0	131072	8	conversion	yes	0.999	1.001
+Quadro RTX 8000	128	q4_0	131072	16	conversion	yes	1.002	1.002
+Quadro RTX 8000	128	q4_0	131072	28	conversion	yes	0.991	1.000
+Quadro RTX 8000	128	q4_0	131072	32	conversion	yes	1.003	1.005
+Quadro RTX 8000	128	q8_0	32768	1	vec	yes	1.000	1.001
+Quadro RTX 8000	128	q8_0	32768	4	direct	yes	0.249	0.252
+Quadro RTX 8000	128	q8_0	32768	8	direct	yes	0.295	0.295
+Quadro RTX 8000	128	q8_0	32768	16	direct	yes	0.533	0.531
+Quadro RTX 8000	128	q8_0	32768	28	direct	yes	0.754	0.752
+Quadro RTX 8000	128	q8_0	32768	32	direct	yes	0.754	0.756
+Quadro RTX 8000	128	q8_0	131072	1	vec	yes	1.001	1.000
+Quadro RTX 8000	128	q8_0	131072	4	direct	yes	0.233	0.234
+Quadro RTX 8000	128	q8_0	131072	8	direct	yes	0.279	0.279
+Quadro RTX 8000	128	q8_0	131072	16	direct	yes	0.528	0.527
+Quadro RTX 8000	128	q8_0	131072	28	direct	yes	0.749	0.752
+Quadro RTX 8000	128	q8_0	131072	32	direct	yes	0.749	0.751
+Quadro RTX 8000	64	q4_0	32768	1	vec	yes	1.005	0.987
+Quadro RTX 8000	64	q4_0	32768	4	conversion	yes	1.000	1.000
+Quadro RTX 8000	64	q4_0	32768	8	conversion	yes	1.001	0.999
+Quadro RTX 8000	64	q4_0	32768	16	conversion	yes	1.000	1.001
+Quadro RTX 8000	64	q4_0	32768	28	conversion	yes	1.000	1.000
+Quadro RTX 8000	64	q4_0	32768	32	conversion	yes	0.999	1.001
+Quadro RTX 8000	64	q4_0	131072	1	vec	yes	1.001	0.997
+Quadro RTX 8000	64	q4_0	131072	4	conversion	yes	0.999	0.999
+Quadro RTX 8000	64	q4_0	131072	8	conversion	yes	1.000	0.997
+Quadro RTX 8000	64	q4_0	131072	16	conversion	yes	0.998	0.999
+Quadro RTX 8000	64	q4_0	131072	28	conversion	yes	1.000	0.999
+Quadro RTX 8000	64	q4_0	131072	32	conversion	yes	1.000	1.001
+Quadro RTX 8000	64	q8_0	32768	1	vec	yes	0.988	0.989
+Quadro RTX 8000	64	q8_0	32768	4	conversion	yes	0.999	0.995
+Quadro RTX 8000	64	q8_0	32768	8	conversion	yes	1.001	1.001
+Quadro RTX 8000	64	q8_0	32768	16	conversion	yes	0.998	1.001
+Quadro RTX 8000	64	q8_0	32768	28	conversion	yes	0.999	0.998
+Quadro RTX 8000	64	q8_0	32768	32	conversion	yes	1.001	0.999
+Quadro RTX 8000	64	q8_0	131072	1	vec	yes	0.995	1.001
+Quadro RTX 8000	64	q8_0	131072	4	conversion	yes	0.999	1.002
+Quadro RTX 8000	64	q8_0	131072	8	conversion	yes	1.001	1.000
+Quadro RTX 8000	64	q8_0	131072	16	conversion	yes	0.999	0.999
+Quadro RTX 8000	64	q8_0	131072	28	conversion	yes	1.000	1.000
+Quadro RTX 8000	64	q8_0	131072	32	conversion	yes	1.001	1.001

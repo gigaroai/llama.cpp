@@ -47,7 +47,7 @@ x1.65 and x1.81 at 64K, 128K, 193K and 249K on an RTX 5090.
 ## Use it
 
 ```sh
-git clone https://github.com/gigaroai/llama.cpp -b lance-v1
+git clone https://github.com/gigaroai/llama.cpp -b lance-v2
 cd llama.cpp
 cmake -B build -DGGML_CUDA=ON
 cmake --build build -j
@@ -125,12 +125,16 @@ The low-level detail is in two places:
 
 ## What we tested
 
-Three cards: an RTX 4090 and an RTX 8000 on the final code, and an RTX 5090 on the build before the last
-changes to the limits. Always against upstream llama.cpp at the commit this branch is built on.
+These are the lance-v1 measurements. Three cards: an RTX 4090 and an RTX 8000 on the final code, and an RTX 5090
+on the build before the last changes to the limits. Always against upstream llama.cpp at the commit lance-v1 is
+built on, master of 2026-12-02. lance-v2 is the same code on master of 2026-12-06; there we ran the tests, the
+bit-identity checks and the speed runs again on an RTX 4090 and an RTX 8000, against that master:
+[receipts/rebase-20261206/](receipts/rebase-20261206/).
 
-On the final code:
+On the final code of lance-v1:
 
-- **llama.cpp's own attention tests**: 4,660 of 4,660 pass in every mode, on an RTX 4090 and an RTX 8000.
+- **llama.cpp's own attention tests**: 4,660 of 4,660 pass in every mode, on an RTX 4090 and an RTX 8000. On
+  lance-v2 the suite has 4,669 cases and all pass on both cards in the default mode.
 - **Every batch size from 1 to 128**, at head sizes 64, 128 and 256, for q4_0 and q8_0, on the RTX 4090: the
   result is bit-identical to upstream's at every one (2,464 runs).
 - **Perplexity and KL divergence** for q4_0 and q8_0 at five batch sizes: identical, with byte-identical logits.
@@ -202,7 +206,11 @@ What others have measured:
   no out-of-the-box number to compare against; the comparison above is upstream with the same quantized cache.
 - **One model family, three cards.** Not run on the final code: an RTX 5090. Not measured at all: anything
   older than RTX 20-series, laptops, multi-GPU.
-- **It tracks upstream by hand.** This branch is built on llama.cpp master of 2026-12-02. Upstream moves fast.
+- **It tracks upstream by hand.** This branch is built on llama.cpp master of 2026-12-06. Upstream moves fast.
+  lance-v2 is lance-v1 replayed onto that master with no change to our code; the measurements on this page were
+  taken on lance-v1, built on master of 2026-12-02. On the new base we ran llama.cpp's tests again and
+  re-measured the batch-size limits and the speed, on an RTX 4090 and a Quadro RTX 8000:
+  [receipts/rebase-20261206/](receipts/rebase-20261206/).
 
 ## Not the first
 

@@ -34,7 +34,7 @@ Theme song: [Dryer Core](https://youtu.be/K_6vbhXTOSQ)
 > | 249K tokens already in context | 30.9 | 58.9 | x1.90 |
 >
 > ```sh
-> git clone https://github.com/gigaroai/llama.cpp -b lance-v1 && cd llama.cpp
+> git clone https://github.com/gigaroai/llama.cpp -b lance-v2 && cd llama.cpp
 > cmake -B build -DGGML_CUDA=ON && cmake --build build -j
 > ./build/bin/llama-server -m model.gguf -fa on -ctk q4_0 -ctv q4_0 -c 262144 \
 >     --spec-type draft-mtp --spec-draft-n-max 2

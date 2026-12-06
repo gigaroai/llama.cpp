@@ -1,0 +1,7 @@
+card	tests	arm	passed	backends	rc	FAIL_lines
+RTX 4090	FLASH_ATTN_EXT	control	4643/4643	2/2 backends passed	0	0
+RTX 4090	FLASH_ATTN_EXT	lance-v2	4669/4669	2/2 backends passed	0	0
+RTX 4090	full suite	lance-v2	22701/22701	2/2 backends passed	0	0
+Quadro RTX 8000	FLASH_ATTN_EXT	control	4643/4643	2/2 backends passed	0	0
+Quadro RTX 8000	FLASH_ATTN_EXT	lance-v2	4669/4669	2/2 backends passed	0	0
+Quadro RTX 8000	full suite	lance-v2	22707/22707	2/2 backends passed	0	0

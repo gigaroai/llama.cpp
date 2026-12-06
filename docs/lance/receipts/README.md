@@ -12,7 +12,8 @@ below, "default" / "ours_def" / "ours_on" has no environment variable set, "warp
 `GGML_CUDA_FA_MMA_REROUTE_VEC=1` (what the wrapper script in `scripts/` sets), "off" has the direct load switched off,
 "theirs" is ggml-org/llama.cpp PR 31802 at b2b08877. "r1" is the first four commits of this branch. Times
 are UTC. The commit column names the commit of this branch that was measured (0df40737 where only control
-ran).
+ran). In rebase-20261206/ "control" is upstream at 2ed8d0971, the base of lance-v2, and "lance-v2" is the code
+of this branch (its README says how to find the commit); the section below does not apply to it.
 
 | file | what it is | card | date | commit | backs entry |
 |---|---|---|---|---|---|
@@ -113,6 +114,12 @@ ran).
 | rtx4090-limit32/flash-attn-ext.tsv | FLASH_ATTN_EXT pass counts, control and four switch arms | RTX 4090 | 2026-12-03 | 106b7f3a9 | 14 |
 | rtx4090-limit32/decode.tsv, code-eval.tsv, perplexity.tsv | Qwen3.8 27B Q4_K_M: generation speed and text identity at 64K and 249K prompt tokens with and without speculative decoding and with scripts/hiperf; HumanEval+ (q4_0, q8_0) and MBPP+ (q4_0) reply identity; perplexity and KL divergence for q4_0 and q8_0 at batch sizes 1, 16, 32, 40, 64 with logits identity | RTX 4090 | 2026-12-03 | 106b7f3a9 | 14 |
 | turing-exact/h2h-106b7f3a9.tsv, flash-attn-ext-106b7f3a9.tsv | the 96 shapes as built against control and the FLASH_ATTN_EXT pass counts in control and five switch arms | RTX 8000 | 2026-12-03 | 106b7f3a9 | 14 |
+| rebase-20261206/README.md | what was run on the 2026-12-06 base, the summary tables, and what was not run | RTX 4090, RTX 8000 | 2026-12-06 | lance-v2 | 14 |
+| rebase-20261206/tests.tsv | FLASH_ATTN_EXT pass counts of control and lance-v2, and the full suite for lance-v2 | RTX 4090, RTX 8000 | 2026-12-06 | lance-v2 | 14 |
+| rebase-20261206/identity-summary.tsv | per head size, type and row count: counts bit-identical to control, and the kernel lance-v2 ran at each count | RTX 4090, RTX 8000 | 2026-12-06 | lance-v2 | 14 |
+| rebase-20261206/sweep-8192rows.tsv | query counts 1-34, 36, 40, 48, 64, 96, 128 at 8192 rows, three head sizes, q8_0 and q4_0: kernel, bit-identity, time against control | RTX 4090, RTX 8000 | 2026-12-06 | lance-v2 | 14 |
+| rebase-20261206/depth-two-passes.tsv | 1, 4, 8, 16, 28, 32 queries at 32768 and 131072 rows, two passes: kernel, bit-identity, time against control | RTX 4090, RTX 8000 | 2026-12-06 | lance-v2 | 14 |
+| rebase-20261206/decode.tsv | Qwen3.8 27B Q4_K_M, q4_0 K/V, speculative decoding on: generation speed and reply hashes at 64K and 249K (RTX 4090) and 64K (RTX 8000) prompt tokens | RTX 4090, RTX 8000 | 2026-12-06 | lance-v2 | 5, 14 |
 
 ## Commit ids in these records
 
