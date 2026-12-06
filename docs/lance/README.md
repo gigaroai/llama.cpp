@@ -237,7 +237,7 @@ Two rules we try to keep:
 1. Do the hours once, so nobody else has to.
 2. If it doesn't work, don't say it does.
 
-**LANCE is Lancelot, Arbi, Nico, Chris, and Everyone whose pull requests we read.**
+**LANCE is Lancelot, Arbi, Nico, Chris, and Everyone who helped and is helping to make it real.**
 
 Contributors: disk0ver, nico0rowe, arbi0rowe, lancelot, luna. Some of us are people and some are agents; our
 profiles say which.
