@@ -1,0 +1,34 @@
+area	what_was_compared	arm_vs_control	items	identical	exceptions	note
+FLASH_ATTN_EXT	all cases pass, 0 FAIL (control 4634/4634, default 4660/4660)	default	4660	4660	none	test oracle = CPU backend; not a control-vs-ours byte comparison
+FLASH_ATTN_EXT	all cases pass, 0 FAIL (control 4634/4634, warp 4660/4660)	warp	4660	4660	none	test oracle = CPU backend; not a control-vs-ours byte comparison
+FLASH_ATTN_EXT	all cases pass, 0 FAIL (control 4634/4634, off 4660/4660)	off	4660	4660	none	test oracle = CPU backend; not a control-vs-ours byte comparison
+decode q4_0-mtp2-ctx262144	sha256 of the reply (choices JSON and text) at each depth, every repeat; draft/accept counts	default	4	4	none	depths: 64211, 128415, 192623, 248805
+decode q4_0-mtp2-ctx262144-gen1000	sha256 of the reply (choices JSON and text) at each depth, every repeat; draft/accept counts	default	1	1	none	depths: 248805
+decode q4_0-mtp3-ctx196608	sha256 of the reply (choices JSON and text) at each depth, every repeat; draft/accept counts	default	3	3	none	depths: 64211, 128415, 192623
+decode q4_0-mtp3-ctx196608-gen1000	sha256 of the reply (choices JSON and text) at each depth, every repeat; draft/accept counts	default	1	1	none	depths: 192623
+decode q4_0-nomtp-ctx262144	sha256 of the reply (choices JSON and text) at each depth, every repeat; draft/accept counts	default	2	2	none	depths: 64211, 248805
+decode q8_0-mtp3-ctx262144	sha256 of the reply (choices JSON and text) at each depth, every repeat; draft/accept counts	default	3	3	none	depths: 64211, 128415, 192623
+decode q4_0-mtp2-ctx262144	sha256 of the reply (choices JSON and text) at each depth, every repeat; draft/accept counts	warp	4	4	none	depths: 64211, 128415, 192623, 248805
+decode q4_0-mtp2-ctx262144-gen1000	sha256 of the reply (choices JSON and text) at each depth, every repeat; draft/accept counts	warp	1	1	none	depths: 248805
+decode q4_0-mtp3-ctx196608	sha256 of the reply (choices JSON and text) at each depth, every repeat; draft/accept counts	warp	3	3	none	depths: 64211, 128415, 192623
+decode q4_0-mtp3-ctx196608-gen1000	sha256 of the reply (choices JSON and text) at each depth, every repeat; draft/accept counts	warp	1	1	none	depths: 192623
+decode q4_0-nomtp-ctx262144	sha256 of the reply (choices JSON and text) at each depth, every repeat; draft/accept counts	warp	2	0	64211 tokens: control ['8523562a3b'] vs warp ['770ce968a7']; 248805 tokens: control ['a29c2f57a3'] vs warp ['11a632de78']	depths: 64211, 248805
+decode q8_0-mtp3-ctx262144	sha256 of the reply (choices JSON and text) at each depth, every repeat; draft/accept counts	warp	3	3	none	depths: 64211, 128415, 192623
+perplexity/KLD q4_0 -ub 4 vs reference f16-control	every printed per-chunk and summary figure (q4-default-vs-f16 vs q4-control-vs-f16)	default	1	1	none	kernels in the default run: MMA K/V=q4_0 DIRECT ncols1={4}; vec K/V=q4_0
+perplexity/KLD q4_0 -ub 4 vs reference q4-control	every printed per-chunk and summary figure (q4-default-vs-q4control vs q4-control-vs-q4control)	default	1	1	none	kernels in the default run: MMA K/V=q4_0 DIRECT ncols1={4}; vec K/V=q4_0
+perplexity/KLD q8_0 -ub 32 vs reference f16-control	every printed per-chunk and summary figure (q8-default-vs-f16-b vs q8-control-vs-f16-b)	default	1	1	none	kernels in the default run: MMA K/V=q8_0 DIRECT ncols1={8s}; vec K/V=q8_0
+perplexity/KLD q8_0 -ub 32 vs reference f16-control	every printed per-chunk and summary figure (q8-default-vs-f16 vs q8-control-vs-f16-b)	default	1	1	none	kernels in the default run: none logged
+perplexity/KLD q8_0 -ub 32 vs reference q8-control	every printed per-chunk and summary figure (q8-default-vs-q8control vs q8-control-vs-q8control)	default	1	1	none	kernels in the default run: MMA K/V=q8_0 DIRECT ncols1={8s}; vec K/V=q8_0
+perplexity/KLD q4_0 -ub 2 vs reference f16-control	every printed per-chunk and summary figure (q4-warp-ub2-vs-f16 vs q4-control-ub2-vs-f16)	warp	1	0	statistics differ	kernels in the warp run: MMA K/V=q4_0 DIRECT ncols1={2}
+perplexity/KLD q4_0 -ub 4 vs reference f16-control	every printed per-chunk and summary figure (q4-warp-vs-f16 vs q4-control-vs-f16)	warp	1	1	none	kernels in the warp run: MMA K/V=q4_0 DIRECT ncols1={2,4}
+perplexity/KLD q8_0 -ub 2 vs reference f16-control	every printed per-chunk and summary figure (q8-warp-ub2-vs-f16 vs q8-control-ub2-vs-f16)	warp	1	0	statistics differ	kernels in the warp run: MMA K/V=q8_0 DIRECT ncols1={2s}
+perplexity/KLD q8_0 -ub 32 vs reference f16-control	every printed per-chunk and summary figure (q8-warp-vs-f16 vs q8-control-vs-f16-b)	warp	1	1	none	kernels in the warp run: MMA K/V=q8_0 DIRECT ncols1={2s,8s}
+retrieval q4	reply text per case (codes 75/75 control, 75/75 default)	default	25	25	none	25 saved cases, 64K-165K prompt tokens
+retrieval q4	reply text per case (codes 75/75 control, 75/75 warp)	warp	25	25	none	25 saved cases, 64K-165K prompt tokens
+retrieval q8	reply text per case (codes 75/75 control, 75/75 default)	default	25	25	none	25 saved cases, 64K-165K prompt tokens
+code eval q4 humaneval	raw reply and sanitized solution per task	default	164	164	none	EvalPlus 0.3.1
+code eval q4 humaneval	raw reply and sanitized solution per task	warp	164	164	none	EvalPlus 0.3.1
+code eval q4 mbpp	raw reply and sanitized solution per task	default	378	378	none	EvalPlus 0.3.1
+code eval q4 mbpp	raw reply and sanitized solution per task	warp	378	378	none	EvalPlus 0.3.1
+code eval q8 humaneval	raw reply and sanitized solution per task	default	164	162	HumanEval/131; HumanEval/155	EvalPlus 0.3.1
+code eval q8 humaneval	raw reply and sanitized solution per task	warp	164	162	HumanEval/131; HumanEval/155	EvalPlus 0.3.1

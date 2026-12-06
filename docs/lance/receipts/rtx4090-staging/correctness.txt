@@ -1,0 +1,10 @@
+FLASH_ATTN_EXT correctness: test-backend-ops test -o FLASH_ATTN_EXT -b CUDA0
+
+arm	tree	env	rc	passed	backends	FAIL_lines	OK_lines	wall_s	ran	device
+ours_all_on	ours	{}	0	4660/4660 tests passed	2/2 backends passed	0	4662	857.1	5 arms in parallel + CPU reference job + control-ours build	Device 0: NVIDIA GeForce RTX 4090, compute capability 8.9, VMM: yes, VRAM: 24082 MiB
+ours_staging0	ours	{"GGML_CUDA_FA_MMA_KV_STAGING": "0"}	0	4660/4660 tests passed	2/2 backends passed	0	4662	856.9	5 arms in parallel + CPU reference job + control-ours build	Device 0: NVIDIA GeForce RTX 4090, compute capability 8.9, VMM: yes, VRAM: 24082 MiB
+ours_q8q4_0	ours	{"GGML_CUDA_FA_Q8_MMA": "0", "GGML_CUDA_FA_Q4_MMA": "0"}	0	4660/4660 tests passed	2/2 backends passed	0	4662	856.8	5 arms in parallel + CPU reference job + control-ours build	Device 0: NVIDIA GeForce RTX 4090, compute capability 8.9, VMM: yes, VRAM: 24082 MiB
+ours_all4_0	ours	{"GGML_CUDA_FA_Q8_MMA": "0", "GGML_CUDA_FA_Q4_MMA": "0", "GGML_CUDA_FA_MMA_KV_STAGING": "0", "GGML_CUDA_FA_MMA_KV_PREFETCH": "0"}	0	4660/4660 tests passed	2/2 backends passed	0	4662	854.5	5 arms in parallel + CPU reference job + control-ours build	Device 0: NVIDIA GeForce RTX 4090, compute capability 8.9, VMM: yes, VRAM: 24082 MiB
+theirs_on	theirs	{}	0	4775/4775 tests passed	2/2 backends passed	0	4777	823.3	5 arms in parallel + CPU reference job + control-ours build	Device 0: NVIDIA GeForce RTX 4090, compute capability 8.9, VMM: yes, VRAM: 24082 MiB
+control_ours	control	{}	process ended by itself before 23:14:33Z; exit code not captured (driver was replaced)	4634/4634 tests passed	2/2 backends passed	0	4636		alone on the GPU except while frozen (SIGSTOP) during timing pass 3	Device 0: NVIDIA GeForce RTX 4090, compute capability 8.9, VMM: yes, VRAM: 24082 MiB
+control_theirs	ctheirs	{}	process ended by itself 2026-12-02T23:43:09Z; exit code not captured (driver was replaced)	4634/4634 tests passed	2/2 backends passed	0	4636		alone on the GPU except while frozen (SIGSTOP) during timing pass 3	Device 0: NVIDIA GeForce RTX 4090, compute capability 8.9, VMM: yes, VRAM: 24082 MiB

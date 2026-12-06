@@ -1,0 +1,144 @@
+{
+ "control": {
+  "cmd": [
+   "build-control/bin/test-backend-ops",
+   "test",
+   "-o",
+   "FLASH_ATTN_EXT",
+   "-b",
+   "CUDA0"
+  ],
+  "env": {},
+  "tree": "control",
+  "rc": 0,
+  "passed": [
+   "4634",
+   "4634"
+  ],
+  "backends": [
+   "2/2 backends passed"
+  ],
+  "fail_lines": [],
+  "ok_lines": 4636,
+  "not_supported_lines": 1414,
+  "wall_s": 347.6,
+  "exe_sha256": "5ab9557269f886f5ab3b825ebe8eefd8743726aca12d256e8bdd27de2da3f257",
+  "start": "2026-12-03T12:44:26Z",
+  "end": "2026-12-03T12:50:13Z"
+ },
+ "default": {
+  "cmd": [
+   "build-ours/bin/test-backend-ops",
+   "test",
+   "-o",
+   "FLASH_ATTN_EXT",
+   "-b",
+   "CUDA0"
+  ],
+  "env": {},
+  "tree": "ours",
+  "rc": 0,
+  "passed": [
+   "4660",
+   "4660"
+  ],
+  "backends": [
+   "2/2 backends passed"
+  ],
+  "fail_lines": [],
+  "ok_lines": 4662,
+  "not_supported_lines": 1414,
+  "wall_s": 364.2,
+  "exe_sha256": "636caa0d8fa2719c06a0e8fafe598579031167e7b6e9db0b67900cbe6733ebb8",
+  "start": "2026-12-03T12:44:26Z",
+  "end": "2026-12-03T12:50:30Z"
+ },
+ "off": {
+  "cmd": [
+   "build-ours/bin/test-backend-ops",
+   "test",
+   "-o",
+   "FLASH_ATTN_EXT",
+   "-b",
+   "CUDA0"
+  ],
+  "env": {
+   "GGML_CUDA_FA_Q8_MMA": "0",
+   "GGML_CUDA_FA_Q4_MMA": "0"
+  },
+  "tree": "ours",
+  "rc": 0,
+  "passed": [
+   "4660",
+   "4660"
+  ],
+  "backends": [
+   "2/2 backends passed"
+  ],
+  "fail_lines": [],
+  "ok_lines": 4662,
+  "not_supported_lines": 1414,
+  "wall_s": 368.0,
+  "exe_sha256": "636caa0d8fa2719c06a0e8fafe598579031167e7b6e9db0b67900cbe6733ebb8",
+  "start": "2026-12-03T12:44:26Z",
+  "end": "2026-12-03T12:50:34Z"
+ },
+ "warp": {
+  "cmd": [
+   "build-ours/bin/test-backend-ops",
+   "test",
+   "-o",
+   "FLASH_ATTN_EXT",
+   "-b",
+   "CUDA0"
+  ],
+  "env": {
+   "GGML_CUDA_FA_MMA_REROUTE_VEC": "1"
+  },
+  "tree": "ours",
+  "rc": 0,
+  "passed": [
+   "4660",
+   "4660"
+  ],
+  "backends": [
+   "2/2 backends passed"
+  ],
+  "fail_lines": [],
+  "ok_lines": 4662,
+  "not_supported_lines": 1414,
+  "wall_s": 369.1,
+  "exe_sha256": "636caa0d8fa2719c06a0e8fafe598579031167e7b6e9db0b67900cbe6733ebb8",
+  "start": "2026-12-03T12:44:26Z",
+  "end": "2026-12-03T12:50:35Z"
+ },
+ "staging0": {
+  "cmd": [
+   "build-ours/bin/test-backend-ops",
+   "test",
+   "-o",
+   "FLASH_ATTN_EXT",
+   "-b",
+   "CUDA0"
+  ],
+  "env": {
+   "GGML_CUDA_FA_MMA_KV_STAGING": "0"
+  },
+  "tree": "ours",
+  "rc": 0,
+  "passed": [
+   "4660",
+   "4660"
+  ],
+  "backends": [
+   "2/2 backends passed"
+  ],
+  "fail_lines": [],
+  "ok_lines": 4662,
+  "not_supported_lines": 1414,
+  "wall_s": 377.3,
+  "exe_sha256": "636caa0d8fa2719c06a0e8fafe598579031167e7b6e9db0b67900cbe6733ebb8",
+  "start": "2026-12-03T12:44:26Z",
+  "end": "2026-12-03T12:50:43Z"
+ }
+}

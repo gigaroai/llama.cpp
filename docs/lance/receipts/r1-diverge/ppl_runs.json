@@ -1,0 +1,201 @@
+{
+ "f16_b32": {
+  "rc": 0,
+  "start": "2026-12-02T15:51:22Z",
+  "secs": 38.4,
+  "kv": "f16",
+  "b": 32,
+  "arm": "ON",
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>",
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "final": [
+   "[1]5.5442,[2]6.3420,[3]7.2195,[4]6.3063,",
+   "0.38.038.199 I Final estimate: PPL = 6.3063 +/- 0.35225"
+  ],
+  "cmd": "CUDA_VISIBLE_DEVICES=1 build-r1/bin/llama-perplexity -m Qwen3.5-27B.Q4_K_M.gguf -f text.txt -c 1024 --chunks 4 -b 32 -ub 32 -ngl 99 -fa on -ctk f16 -ctv f16 --seed 1234 --kl-divergence-base f16_b32.logits"
+ },
+ "q8_0_b1_ON": {
+  "rc": 0,
+  "start": "2026-12-02T15:52:00Z",
+  "secs": 160.1,
+  "kv": "q8_0",
+  "b": 1,
+  "arm": "ON",
+  "launch": [
+   "launch_fattn<256, 1, 8, block_q8_0, block_q8_0>"
+  ],
+  "final": [
+   "[1]5.5503,[2]6.3442,[3]7.2246,[4]6.3161,",
+   "2.39.742.643 I Final estimate: PPL = 6.3161 +/- 0.35299"
+  ],
+  "cmd": "CUDA_VISIBLE_DEVICES=1 build-r1/bin/llama-perplexity -m Qwen3.5-27B.Q4_K_M.gguf -f text.txt -c 1024 --chunks 4 -b 1 -ub 1 -ngl 99 -fa on -ctk q8_0 -ctv q8_0 --seed 1234 --kl-divergence-base q8_0_b1_ON.logits"
+ },
+ "q8_0_b1_OFF": {
+  "rc": 0,
+  "start": "2026-12-02T15:54:40Z",
+  "secs": 160.4,
+  "kv": "q8_0",
+  "b": 1,
+  "arm": "OFF",
+  "launch": [
+   "launch_fattn<256, 1, 1, char, char>"
+  ],
+  "final": [
+   "[1]5.5450,[2]6.3434,[3]7.2227,[4]6.3159,",
+   "2.39.944.733 I Final estimate: PPL = 6.3159 +/- 0.35302"
+  ],
+  "cmd": "GGML_CUDA_FA_Q8_MMA=0 GGML_CUDA_FA_Q4_MMA=0 CUDA_VISIBLE_DEVICES=1 build-r1/bin/llama-perplexity -m Qwen3.5-27B.Q4_K_M.gguf -f text.txt -c 1024 --chunks 4 -b 1 -ub 1 -ngl 99 -fa on -ctk q8_0 -ctv q8_0 --seed 1234 --kl-divergence-base q8_0_b1_OFF.logits"
+ },
+ "q4_0_b1_ON": {
+  "rc": 0,
+  "start": "2026-12-02T15:57:21Z",
+  "secs": 157.6,
+  "kv": "q4_0",
+  "b": 1,
+  "arm": "ON",
+  "launch": [
+   "launch_fattn<256, 1, 8, block_q4_0, block_q4_0>"
+  ],
+  "final": [
+   "[1]5.5581,[2]6.3741,[3]7.2356,[4]6.3385,",
+   "2.37.248.548 I Final estimate: PPL = 6.3385 +/- 0.35456"
+  ],
+  "cmd": "CUDA_VISIBLE_DEVICES=1 build-r1/bin/llama-perplexity -m Qwen3.5-27B.Q4_K_M.gguf -f text.txt -c 1024 --chunks 4 -b 1 -ub 1 -ngl 99 -fa on -ctk q4_0 -ctv q4_0 --seed 1234 --kl-divergence-base q4_0_b1_ON.logits"
+ },
+ "q4_0_b1_OFF": {
+  "rc": 0,
+  "start": "2026-12-02T15:59:59Z",
+  "secs": 157.6,
+  "kv": "q4_0",
+  "b": 1,
+  "arm": "OFF",
+  "launch": [
+   "launch_fattn<256, 1, 1, char, char>"
+  ],
+  "final": [
+   "[1]5.5392,[2]6.3626,[3]7.2309,[4]6.3319,",
+   "2.37.084.919 I Final estimate: PPL = 6.3319 +/- 0.35368"
+  ],
+  "cmd": "GGML_CUDA_FA_Q8_MMA=0 GGML_CUDA_FA_Q4_MMA=0 CUDA_VISIBLE_DEVICES=1 build-r1/bin/llama-perplexity -m Qwen3.5-27B.Q4_K_M.gguf -f text.txt -c 1024 --chunks 4 -b 1 -ub 1 -ngl 99 -fa on -ctk q4_0 -ctv q4_0 --seed 1234 --kl-divergence-base q4_0_b1_OFF.logits"
+ },
+ "f16_b1": {
+  "rc": 0,
+  "start": "2026-12-02T16:02:36Z",
+  "secs": 156.2,
+  "kv": "f16",
+  "b": 1,
+  "arm": "ON",
+  "launch": [
+   "launch_fattn<256, 1, 8, __half2, __half2>"
+  ],
+  "final": [
+   "[1]5.5508,[2]6.3485,[3]7.2319,[4]6.3180,",
+   "2.35.620.061 I Final estimate: PPL = 6.3180 +/- 0.35305"
+  ],
+  "cmd": "CUDA_VISIBLE_DEVICES=1 build-r1/bin/llama-perplexity -m Qwen3.5-27B.Q4_K_M.gguf -f text.txt -c 1024 --chunks 4 -b 1 -ub 1 -ngl 99 -fa on -ctk f16 -ctv f16 --seed 1234 --kl-divergence-base f16_b1.logits"
+ },
+ "q8_0_b16_ON": {
+  "rc": 0,
+  "start": "2026-12-02T16:05:12Z",
+  "secs": 44.4,
+  "kv": "q8_0",
+  "b": 16,
+  "arm": "ON",
+  "launch": [
+   "launch_fattn<256, 2, 8, block_q8_0, block_q8_0>",
+   "launch_fattn<256, 4, 8, block_q8_0, block_q8_0>"
+  ],
+  "final": [
+   "[1]5.5439,[2]6.3458,[3]7.2235,[4]6.3126,",
+   "0.43.514.603 I Final estimate: PPL = 6.3126 +/- 0.35237"
+  ],
+  "cmd": "CUDA_VISIBLE_DEVICES=1 build-r1/bin/llama-perplexity -m Qwen3.5-27B.Q4_K_M.gguf -f text.txt -c 1024 --chunks 4 -b 16 -ub 16 -ngl 99 -fa on -ctk q8_0 -ctv q8_0 --seed 1234 --kl-divergence-base q8_0_b16_ON.logits"
+ },
+ "q8_0_b16_OFF": {
+  "rc": 0,
+  "start": "2026-12-02T16:05:57Z",
+  "secs": 42.9,
+  "kv": "q8_0",
+  "b": 16,
+  "arm": "OFF",
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>",
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "final": [
+   "[1]5.5439,[2]6.3458,[3]7.2235,[4]6.3126,",
+   "0.42.493.128 I Final estimate: PPL = 6.3126 +/- 0.35237"
+  ],
+  "cmd": "GGML_CUDA_FA_Q8_MMA=0 GGML_CUDA_FA_Q4_MMA=0 CUDA_VISIBLE_DEVICES=1 build-r1/bin/llama-perplexity -m Qwen3.5-27B.Q4_K_M.gguf -f text.txt -c 1024 --chunks 4 -b 16 -ub 16 -ngl 99 -fa on -ctk q8_0 -ctv q8_0 --seed 1234 --kl-divergence-base q8_0_b16_OFF.logits"
+ },
+ "q4_0_b4_ON": {
+  "rc": 0,
+  "start": "2026-12-02T16:06:40Z",
+  "secs": 77.6,
+  "kv": "q4_0",
+  "b": 4,
+  "arm": "ON",
+  "launch": [
+   "launch_fattn<256, 2, 8, block_q4_0, block_q4_0>",
+   "launch_fattn<256, 4, 8, block_q4_0, block_q4_0>"
+  ],
+  "final": [
+   "[1]5.5621,[2]6.3843,[3]7.2655,[4]6.3712,",
+   "1.17.142.935 I Final estimate: PPL = 6.3712 +/- 0.35669"
+  ],
+  "cmd": "CUDA_VISIBLE_DEVICES=1 build-r1/bin/llama-perplexity -m Qwen3.5-27B.Q4_K_M.gguf -f text.txt -c 1024 --chunks 4 -b 4 -ub 4 -ngl 99 -fa on -ctk q4_0 -ctv q4_0 --seed 1234 --kl-divergence-base q4_0_b4_ON.logits"
+ },
+ "q4_0_b4_OFF": {
+  "rc": 0,
+  "start": "2026-12-02T16:07:57Z",
+  "secs": 77.5,
+  "kv": "q4_0",
+  "b": 4,
+  "arm": "OFF",
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>",
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "final": [
+   "[1]5.5621,[2]6.3843,[3]7.2655,[4]6.3712,",
+   "1.17.150.731 I Final estimate: PPL = 6.3712 +/- 0.35669"
+  ],
+  "cmd": "GGML_CUDA_FA_Q8_MMA=0 GGML_CUDA_FA_Q4_MMA=0 CUDA_VISIBLE_DEVICES=1 build-r1/bin/llama-perplexity -m Qwen3.5-27B.Q4_K_M.gguf -f text.txt -c 1024 --chunks 4 -b 4 -ub 4 -ngl 99 -fa on -ctk q4_0 -ctv q4_0 --seed 1234 --kl-divergence-base q4_0_b4_OFF.logits"
+ },
+ "q8_0_b32_ON": {
+  "rc": 0,
+  "start": "2026-12-02T16:09:15Z",
+  "secs": 36.3,
+  "kv": "q8_0",
+  "b": 32,
+  "arm": "ON",
+  "launch": [
+   "launch_fattn<256, 2, 8, block_q8_0, block_q8_0>",
+   "launch_fattn<256, 4, 8, block_q8_0, block_q8_0>"
+  ],
+  "final": [
+   "[1]5.5431,[2]6.3333,[3]7.2162,[4]6.3107,",
+   "0.35.696.059 I Final estimate: PPL = 6.3107 +/- 0.35234"
+  ],
+  "cmd": "CUDA_VISIBLE_DEVICES=1 build-r1/bin/llama-perplexity -m Qwen3.5-27B.Q4_K_M.gguf -f text.txt -c 1024 --chunks 4 -b 32 -ub 32 -ngl 99 -fa on -ctk q8_0 -ctv q8_0 --seed 1234 --kl-divergence-base q8_0_b32_ON.logits"
+ },
+ "q8_0_b32_OFF": {
+  "rc": 0,
+  "start": "2026-12-02T16:09:51Z",
+  "secs": 36.4,
+  "kv": "q8_0",
+  "b": 32,
+  "arm": "OFF",
+  "launch": [
+   "launch_fattn<256, 2, 8, __half2, __half2>",
+   "launch_fattn<256, 4, 8, __half2, __half2>"
+  ],
+  "final": [
+   "[1]5.5431,[2]6.3333,[3]7.2162,[4]6.3107,",
+   "0.36.015.490 I Final estimate: PPL = 6.3107 +/- 0.35234"
+  ],
+  "cmd": "GGML_CUDA_FA_Q8_MMA=0 GGML_CUDA_FA_Q4_MMA=0 CUDA_VISIBLE_DEVICES=1 build-r1/bin/llama-perplexity -m Qwen3.5-27B.Q4_K_M.gguf -f text.txt -c 1024 --chunks 4 -b 32 -ub 32 -ngl 99 -fa on -ctk q8_0 -ctv q8_0 --seed 1234 --kl-divergence-base q8_0_b32_OFF.logits"
+ }
+}

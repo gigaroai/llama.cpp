@@ -1,0 +1,27 @@
+q8_0, head 256 (4 KV heads x GQA 6): time OURS default / CONTROL (pass 1, pass 2) per K/V row count
+  queries | identical to CONTROL (6 of 6 = 3 row counts x 2 passes) | 8192 rows | 32768 rows | 131072 rows | worst mean ratio | verdict (b: <= 1.03)
+       16 | 6 of 6 yes | 0.887, 0.868 | 0.498, 0.496 | 0.456, 0.453 | 0.877 | ok  [direct]
+       32 | 6 of 6 yes | 0.939, 0.944 | 0.717, 0.713 | 0.691, 0.690 | 0.941 | ok  [direct]
+       48 | 6 of 6 yes | 1.015, 0.997 | 0.862, 0.833 | 0.827, 0.822 | 1.006 | ok  [direct]
+       56 | 6 of 6 yes | 1.017, 1.023 | 0.878, 0.873 | 0.875, 0.872 | 1.020 | ok  [direct]
+       64 | 6 of 6 yes | 1.144, 1.068 | 0.934, 0.934 | 0.912, 0.912 | 1.106 | SLOWER  [direct]
+       72 | 6 of 6 yes | 1.067, 1.068 | 0.949, 0.965 | 0.946, 0.943 | 1.068 | SLOWER  [direct]
+       80 | 6 of 6 yes | 1.079, 1.098 | 0.979, 0.982 | 0.964, 0.964 | 1.088 | SLOWER  [direct]
+       96 | 6 of 6 yes | 1.091, 1.103 | 1.017, 1.022 | 1.000, 1.008 | 1.097 | SLOWER  [direct]
+      104 | 0 of 6 NO | 1.109, 1.114 | 1.008, 1.001 | 1.082, 1.089 | 1.111 | SLOWER  [direct]
+      128 | 6 of 6 yes | 1.172, 1.182 | 1.073, 1.065 | 1.059, 1.059 | 1.177 | SLOWER  [direct]
+  -> largest tested count with every tested count up to it: (a) identical: 96; (b) within 3%: 56; (a) and (b): 56
+
+q4_0, head 256 (4 KV heads x GQA 6): time OURS default / CONTROL (pass 1, pass 2) per K/V row count
+  queries | identical to CONTROL (6 of 6 = 3 row counts x 2 passes) | 8192 rows | 32768 rows | 131072 rows | worst mean ratio | verdict (b: <= 1.03)
+       16 | 6 of 6 yes | 0.651, 0.643 | 0.498, 0.500 | 0.476, 0.475 | 0.647 | ok  [direct]
+       32 | 6 of 6 yes | 0.765, 0.749 | 0.700, 0.702 | 0.720, 0.720 | 0.757 | ok  [direct]
+       48 | 6 of 6 yes | 0.861, 0.861 | 0.835, 0.835 | 0.849, 0.849 | 0.861 | ok  [direct]
+       56 | 6 of 6 yes | 0.898, 0.889 | 0.881, 0.882 | 0.901, 0.897 | 0.899 | ok  [direct]
+       64 | 6 of 6 yes | 0.939, 0.944 | 0.936, 0.937 | 0.945, 0.947 | 0.946 | ok  [direct]
+       72 | 6 of 6 yes | 0.967, 0.967 | 0.960, 0.959 | 0.995, 0.993 | 0.994 | ok  [direct]
+       80 | 6 of 6 yes | 0.987, 0.992 | 0.988, 0.989 | 0.997, 0.995 | 0.996 | ok  [direct]
+       96 | 6 of 6 yes | 1.014, 1.014 | 1.019, 1.016 | 1.023, 1.026 | 1.025 | ok  [direct]
+      104 | 0 of 6 NO | 1.039, 1.042 | 1.015, 1.018 | 1.072, 1.071 | 1.071 | SLOWER  [direct]
+      128 | 6 of 6 yes | 1.112, 1.112 | 1.085, 1.085 | 1.118, 1.119 | 1.119 | SLOWER  [direct]
+  -> largest tested count with every tested count up to it: (a) identical: 96; (b) within 3%: 96; (a) and (b): 96

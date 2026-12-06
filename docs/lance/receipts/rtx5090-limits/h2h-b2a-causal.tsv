@@ -1,0 +1,25 @@
+pass	head	kv_heads	gqa	type	kv_rows	queries	causal_mask	ours_def_median_us	ours_def_min_us	ours_def_sha12	ours_def_kernels	ours_def_rc	ours_def_repeat_identical	ctl_median_us	ctl_min_us	ctl_sha12	ctl_kernels	ctl_rc	ctl_repeat_identical	ours_def==ctl
+1	256	4	6	q4_0	512	65	1	27.3	26.2	5a7cd6467eb9	MMA[8x8 K/V=q4_0 DIRECT]	0	1	30.2	28.9	5a7cd6467eb9	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	512	103	1	51.1	50.3	14c01ff0b705	MMA[8x8 K/V=q4_0 DIRECT]	0	1	53.6	52.8	51b4f6fc93a8	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	DIFFERENT
+1	256	4	6	q4_0	512	108	1	32.3	30.9	99a8fe8442b8	MMA[8x8 K/V=q4_0 DIRECT]	0	1	33.2	31.9	99a8fe8442b8	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	512	128	1	34.8	33.8	670425a215e2	MMA[8x8 K/V=q4_0 DIRECT]	0	1	36.7	35.5	670425a215e2	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	1024	65	1	34.9	33.8	6f37ca3f26c6	MMA[8x8 K/V=q4_0 DIRECT]	0	1	38.6	37.7	6f37ca3f26c6	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	1024	103	1	58.3	57.1	558d08d49395	MMA[8x8 K/V=q4_0 DIRECT]	0	1	61.9	60.5	a489bc77c68a	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	DIFFERENT
+1	256	4	6	q4_0	1024	108	1	41.8	40.6	563e980a633f	MMA[8x8 K/V=q4_0 DIRECT]	0	1	44.9	43.5	563e980a633f	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	1024	128	1	45.5	44.3	b39368027a9f	MMA[8x8 K/V=q4_0 DIRECT]	0	1	47.4	46.0	b39368027a9f	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	4096	65	1	76.8	75.3	2a6457f7ead0	MMA[8x8 K/V=q4_0 DIRECT]	0	1	78.9	77.8	2a6457f7ead0	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	4096	103	1	122.2	115.1	8c6a0038183d	MMA[8x8 K/V=q4_0 DIRECT]	0	1	112.7	111.2	2a252017b1cf	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	DIFFERENT
+1	256	4	6	q4_0	4096	108	1	105.3	101.7	eddcf0756e9c	MMA[8x8 K/V=q4_0 DIRECT]	0	1	99.5	98.4	eddcf0756e9c	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q4_0	4096	128	1	126.5	118.3	2c5a669b3d58	MMA[8x8 K/V=q4_0 DIRECT]	0	1	109.4	107.9	2c5a669b3d58	MMA[8x8 K/V=f16] + dequantize_block_q4_0<__half>	0	1	identical
+1	256	4	6	q8_0	512	65	1	25.6	25.1	c8995df9e523	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	27.5	26.2	c8995df9e523	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	512	103	1	50.0	48.6	8ac3cbb6622a	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	52.2	50.9	988bcb37f672	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	DIFFERENT
+1	256	4	6	q8_0	512	108	1	32.4	32.1	1d55243d4ab0	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	31.2	30.2	1d55243d4ab0	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	512	128	1	34.7	33.3	75314668d175	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	35.1	34.0	75314668d175	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	1024	65	1	34.8	34.0	4a2a428d2376	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	33.5	32.4	4a2a428d2376	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	1024	103	1	56.6	55.9	5dc5f58cae6b	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	59.0	57.2	efd1782aef13	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	DIFFERENT
+1	256	4	6	q8_0	1024	108	1	42.0	40.9	51753cb14880	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	39.3	38.2	51753cb14880	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	1024	128	1	47.8	46.1	42ee5c6f4b92	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	42.5	41.5	42ee5c6f4b92	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	4096	65	1	72.5	70.8	09757155dda8	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	66.7	65.5	09757155dda8	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	4096	103	1	111.2	109.7	d43da7e95f78	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	102.4	99.3	61ea62ed59a6	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	DIFFERENT
+1	256	4	6	q8_0	4096	108	1	101.7	99.3	f233d7f75a98	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	89.6	87.9	f233d7f75a98	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical
+1	256	4	6	q8_0	4096	128	1	116.7	115.1	7fe4a5a14905	MMA[8x8 K/V=q8_0 DIRECT staged]	0	1	100.1	99.0	7fe4a5a14905	MMA[8x8 K/V=f16] + dequantize_block_q8_0_f16<false, false>	0	1	identical

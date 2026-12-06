@@ -1,0 +1,2 @@
+OURS default vs CONTROL: 773 of 775 compared items identical. Exceptions: code eval q8 humaneval: HumanEval/131; HumanEval/155
+OURS warp vs CONTROL: 743 of 749 compared items identical. Exceptions: decode q4_0-nomtp-ctx262144: 64211 tokens: control ['8523562a3b'] vs warp ['770ce968a7']; 248805 tokens: control ['a29c2f57a3'] vs warp ['11a632de78'] | perplexity/KLD q4_0 -ub 2 vs reference f16-control: statistics differ | perplexity/KLD q8_0 -ub 2 vs reference f16-control: statistics differ | code eval q8 humaneval: HumanEval/131; HumanEval/155

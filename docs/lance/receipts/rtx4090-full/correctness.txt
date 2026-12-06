@@ -1,0 +1,10 @@
+FLASH_ATTN_EXT correctness: test-backend-ops test -o FLASH_ATTN_EXT -b CUDA0 (OURS tree, 7 switch arms)
+
+arm	tree	env	rc	passed	backends	FAIL_lines	OK_lines	wall_s	start	device
+ours_q4max128	ours	{"GGML_CUDA_FA_Q4_MMA_MAX_QUERIES": "128"}	0	4660/4660 tests passed	2/2 backends passed	0	4662	896.2	2026-12-03T01:08:15Z	Device 0: NVIDIA GeForce RTX 4090, compute capability 8.9, VMM: yes, VRAM: 24082 MiB
+ours_q8q4_0	ours	{"GGML_CUDA_FA_Q8_MMA": "0", "GGML_CUDA_FA_Q4_MMA": "0"}	0	4660/4660 tests passed	2/2 backends passed	0	4662	896.7	2026-12-03T01:08:15Z	Device 0: NVIDIA GeForce RTX 4090, compute capability 8.9, VMM: yes, VRAM: 24082 MiB
+ours_default	ours	{}	0	4660/4660 tests passed	2/2 backends passed	0	4662	897.1	2026-12-03T01:08:15Z	Device 0: NVIDIA GeForce RTX 4090, compute capability 8.9, VMM: yes, VRAM: 24082 MiB
+ours_reroute	ours	{"GGML_CUDA_FA_MMA_REROUTE_VEC": "1"}	0	4660/4660 tests passed	2/2 backends passed	0	4662	897.2	2026-12-03T01:08:15Z	Device 0: NVIDIA GeForce RTX 4090, compute capability 8.9, VMM: yes, VRAM: 24082 MiB
+ours_q4max128_reroute	ours	{"GGML_CUDA_FA_Q4_MMA_MAX_QUERIES": "128", "GGML_CUDA_FA_MMA_REROUTE_VEC": "1"}	0	4660/4660 tests passed	2/2 backends passed	0	4662	897.2	2026-12-03T01:08:15Z	Device 0: NVIDIA GeForce RTX 4090, compute capability 8.9, VMM: yes, VRAM: 24082 MiB
+ours_staging0	ours	{"GGML_CUDA_FA_MMA_KV_STAGING": "0"}	0	4660/4660 tests passed	2/2 backends passed	0	4662	897.4	2026-12-03T01:08:15Z	Device 0: NVIDIA GeForce RTX 4090, compute capability 8.9, VMM: yes, VRAM: 24082 MiB
+ours_q8max512	ours	{"GGML_CUDA_FA_Q8_MMA_MAX_QUERIES": "512"}	0	4660/4660 tests passed	2/2 backends passed	0	4662	897.7	2026-12-03T01:08:15Z	Device 0: NVIDIA GeForce RTX 4090, compute capability 8.9, VMM: yes, VRAM: 24082 MiB

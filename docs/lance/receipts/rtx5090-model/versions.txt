@@ -1,0 +1,9 @@
+gpu (name, uuid, driver, memory, power limit): NVIDIA GeForce RTX 5090, GPU-UUID, 575.57.08, 32607 MiB, 520.00 W
+NVIDIA-SMI 575.57.08              Driver Version: 575.57.08      CUDA Version: 12.9     |
+Cuda compilation tools, release 12.8, V12.8.93
+cmake version 3.28.3
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+Python 3.12.3
+cpu: AMD EPYC 9654 96-Core Processor
+PRETTY_NAME="Ubuntu 24.04.3 LTS"
+visible cpus 192, cgroup cpu quota 22.95 cores
