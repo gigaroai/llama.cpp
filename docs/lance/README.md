@@ -208,7 +208,7 @@ What others have measured:
 
 Neither were they; this idea was in the air.
 
-- Our issue, 2026-09-24: [ggml-org/llama.cpp #29371](https://github.com/ggml-org/llama.cpp/issues/29371).
+- An issue, 2026-09-24: [ggml-org/llama.cpp #29371](https://github.com/ggml-org/llama.cpp/issues/29371).
 - [#31802](https://github.com/ggml-org/llama.cpp/pull/31802): the same idea for RTX 30-series and newer, with
   more cache types.
 - [#30792](https://github.com/ggml-org/llama.cpp/pull/30792) and
