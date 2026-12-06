@@ -1,0 +1,15 @@
+run	arm	kv_type	batch	ppl	mean_kld_vs_f16	logits_sha256_16	route
+f16-control-b1	control	f16	1	6.5694		2a20a89b7fd1e0a5	f16
+f16-control-b64	control	f16	64	6.5617		b8f9aaaf281f9ada	f16
+q4-control-b1-vs-f16	control	q4_0	1	6.569868	0.002471		vec
+q4-control-b1	control	q4_0	1	6.5699		655f8548f82e8d32	vec
+q4-control-b40	control	q4_0	40	6.5750		9e8c018dc3fc5df5	conversion
+q4-control-b64-vs-f16	control	q4_0	64	6.563979	0.002436		conversion
+q4-control-b64	control	q4_0	64	6.5640		9baac15ba9b292cd	conversion
+q4-default-b1-vs-f16	candidate default	q4_0	1	6.569868	0.002471		vec
+q4-default-b1	candidate default	q4_0	1	6.5699		655f8548f82e8d32	vec
+q4-default-b40	candidate default	q4_0	40	6.5721		94bc40a625ff4464	direct
+q4-default-b64-vs-f16	candidate default	q4_0	64	6.563979	0.002436		direct
+q4-default-b64	candidate default	q4_0	64	6.5640		9baac15ba9b292cd	direct
+q8-control-b40	control	q8_0	40	6.5677		70786e714cebf83f	conversion
+q8-default-b40	candidate default	q8_0	40	6.5595		3b90f83a416bb7a7	direct

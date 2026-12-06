@@ -1,0 +1,11 @@
+code	arm	environment	passed	backends	rc	FAIL_lines
+0df40737	control (upstream 0df40737)	-	4634/4634	2/2 backends passed	0	0
+3f5ba07da31c tree 1d6de9184c41	default	-	4660/4660	2/2 backends passed	0	0
+3f5ba07da31c tree 1d6de9184c41	reroute	GGML_CUDA_FA_MMA_REROUTE_VEC=1	4660/4660	2/2 backends passed	0	0
+3f5ba07da31c tree 1d6de9184c41	direct off	GGML_CUDA_FA_Q4_MMA=0 GGML_CUDA_FA_Q8_MMA=0	4660/4660	2/2 backends passed	0	0
+3f5ba07da31c tree 1d6de9184c41	staging off	GGML_CUDA_FA_MMA_KV_STAGING=0	4660/4660	2/2 backends passed	0	0
+0df40737	control (upstream 0df40737)	-	4634/4634	2/2 backends passed	0	0
+459c0d3e8d0e tree b51238d6ae3a	default	-	4660/4660	2/2 backends passed	0	0
+459c0d3e8d0e tree b51238d6ae3a	reroute	GGML_CUDA_FA_MMA_REROUTE_VEC=1	4660/4660	2/2 backends passed	0	0
+459c0d3e8d0e tree b51238d6ae3a	direct off	GGML_CUDA_FA_Q4_MMA=0 GGML_CUDA_FA_Q8_MMA=0	4660/4660	2/2 backends passed	0	0
+459c0d3e8d0e tree b51238d6ae3a	staging off	GGML_CUDA_FA_MMA_KV_STAGING=0	4660/4660	2/2 backends passed	0	0

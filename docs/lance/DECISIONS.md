@@ -222,3 +222,32 @@ named. receipts: docs/lance/receipts/
   grids.
 - Would change if: the grid of the direct instance is made equal to the FP16 instance's (then entry 11 can be
   lifted where that is measured identical); or upstream makes the grid independent of the instance.
+
+## 13. From Ampere the direct load stops at 32 queries, for every head size
+
+- Decided: 2026-12-03. From Ampere the built-in limits are 32 queries for q8_0 and for q4_0 at head sizes 64,
+  128 and 256. This replaces the limits of entries 4 and 6 (56, 64 and 128). Turing is unchanged (entries 9 and
+  11). The environment overrides still raise the limits.
+- Instead of: keeping the limits of entry 6, which were derived on an RTX 5090 alone; or a limit per card model;
+  or deciding at run time from whether the general stream-k fixup will run, which the selection code cannot see
+  today and which was not tried.
+- Evidence: RTX 4090, the code as built at 3f5ba07da and at 459c0d3e8, default against control, every query
+  count from 1 to 128 at 8192 rows: not bit-identical at 33-48 queries for head size 256 (q8_0 and q4_0, inside
+  the limits of 56 and 64), and at 33-48 and 65-112 for head sizes 128 and 64; bit-identical at every count
+  from 1 to 32 for all three head sizes and both types. The differing counts are those where control runs the
+  general stream-k fixup on this card; on the RTX 5090 that happened at 81-88, 97-104 and 113-120 with head size
+  256 and at no count with head sizes 128 and 64. 32 is the largest limit under which every count is
+  bit-identical on both cards. The difference is at rounding level (error against a double-precision reference
+  equal within about 2%), but it reaches a model: perplexity of Qwen3.8 27B Q4_K_M at batch size 40 is 6.5721
+  against 6.5750 for control with q4_0 K/V and 6.5595 against 6.5677 with q8_0; at batch sizes 1 and 64 the
+  logits are byte-identical. Generation with speculative decoding is not affected by the limit (1-4 queries):
+  x1.29 at 64K and x1.95 at 249K prompt tokens on this card, text identical to control. receipts:
+  docs/lance/receipts/
+- Cost: between 33 queries and the old limits the direct load took 0.33-0.93 of the conversion's time on the
+  RTX 4090 and saved the FP16 scratch memory; that is given up by default. The limit is a statement about two
+  cards: the counts at which the general fixup runs follow from the number of SMs, so a card with fewer SMs than
+  an RTX 4090 may have such a count at or below 32. Not measured: any other Ampere or newer card; the new limit
+  as built (it was derived from sweeps of builds with higher limits).
+- Would change if: a count up to 32 is measured to differ from control on an Ampere or newer card; or the
+  direct load can be made to follow the conversion wherever the general fixup runs (then the limit is set by
+  time alone, as entry 6 intended).
