@@ -602,6 +602,20 @@ bool ggml_cuda_flash_attn_ext_mma_f16_shall_stage_KV(const int cc, const ggml_te
     return alignment % 16 == 0;
 }
 
+// Whether the MMA kernel that reads q8_0 K/V data directly hints the blocks that it loads next to L2.
+// Only called for the kernels that have a variant with the hints, see ggml_cuda_fattn_mma_may_prefetch_KV.
+bool ggml_cuda_flash_attn_ext_mma_f16_shall_prefetch_KV(const int cc, const ggml_tensor * dst) {
+    const ggml_tensor * Q = dst->src[0];
+
+    static const bool enabled = [] {
+        const char * env = getenv("GGML_CUDA_FA_MMA_KV_PREFETCH");
+        return env == nullptr || atoi(env) != 0;
+    }();
+
+    // the hints are only in the Turing device code and were only measured to be faster for up to 4 queries
+    return enabled && cc == GGML_CUDA_CC_TURING && Q->ne[1] <= 4 && dst->src[5] == nullptr;
+}
+
 static void ggml_cuda_flash_attn_ext_mma_f16(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
     const ggml_tensor * K = dst->src[1];
     const ggml_tensor * V = dst->src[2];
