@@ -1,0 +1,193 @@
+# LANCE
+
+<!-- CHRIS: the hook goes here -->
+
+<!-- CHRIS: the video / GIF goes here -->
+
+**LANCE makes llama.cpp read a quantized KV cache where it sits, instead of unpacking it to 16-bit floats
+first.** With a long context that unpacking is most of what your GPU does for every token. Skip it and
+generation gets faster the longer the context is. The text that comes out is the same.
+
+**Implemented kernels: NVIDIA** (RTX 20-series and newer). AMD cards could likely benefit from the same idea;
+others are working on that, see [Not the first](#not-the-first).
+
+## The numbers
+
+Qwen3.8 27B, Q4_K_M weights, q4_0 KV cache, 262,144-token context, speculative decoding on (2 draft tokens),
+one RTX 4090. Tokens per second while generating, upstream llama.cpp against this branch with nothing
+switched on:
+
+| Prompt already in context | upstream | LANCE | |
+|---|---|---|---|
+| 64K tokens | 57.8 | 74.5 | x1.29 |
+| 249K tokens | 30.9 | 58.9 | x1.90 |
+
+Same text out, byte for byte. It is 1.9x, not 2.0x.
+
+An earlier build of this branch measured x1.56 at 128K and x1.77 at 193K on the same card, and x1.25, x1.44,
+x1.65 and x1.81 at 64K, 128K, 193K and 249K on an RTX 5090.
+
+Without speculative decoding the default mode changes nothing (x1.00): llama.cpp then generates with a
+different kernel, which this branch leaves alone unless you ask. See [hiperf](#modes).
+
+## Use it
+
+```sh
+git clone https://github.com/gigaroai/llama.cpp -b lance-v1
+cd llama.cpp
+cmake -B build -DGGML_CUDA=ON
+cmake --build build -j
+./build/bin/llama-server -m model.gguf -fa on -ctk q4_0 -ctv q4_0 -c 262144
+```
+
+That is all. No flag turns LANCE on. It is used whenever the KV cache is quantized and keys and values have
+the same type: `-ctk q4_0 -ctv q4_0` or `-ctk q8_0 -ctv q8_0`. Everything else is llama.cpp as you know it;
+see the [llama.cpp README](../../README.md) for models, options and the other tools.
+
+With Docker: [DOCKER.md](DOCKER.md). The compose file was checked for syntax only; the image has not been
+built by us yet.
+
+### Is it for you
+
+Yes, if all of these hold:
+
+- an NVIDIA card, RTX 20-series (Turing) or newer
+- a quantized KV cache, keys and values of the same type (q4_0 or q8_0)
+- a model whose attention head size is 64, 128 or 256 (llama.cpp prints it when the model loads)
+- long contexts, where reading the cache is what you are waiting for
+
+No, if you use an f16 KV cache (there is nothing to skip), or an AMD card.
+
+### Modes
+
+| Mode | How | Output compared with upstream | Good for |
+|---|---|---|---|
+| default | nothing to do | identical on the cards we measured | everyone |
+| hiperf | `scripts/hiperf ./build/bin/llama-server ...` | differs slightly | generation without speculative decoding at long context |
+
+`scripts/hiperf` sets one variable, `GGML_CUDA_FA_MMA_REROUTE_VEC=1`. For single-token steps llama.cpp normally
+uses a small kernel that rounds the query to 8 bits; hiperf sends that work to the big kernel, which reads the
+cache directly. Different arithmetic, so two nearly tied words can swap and the text goes its own way from
+there. Neither is wrong. Measured on the RTX 4090 at 249K tokens without speculative decoding: 38.9 against
+26.6 tokens per second (x1.46). On an RTX 5090, with an earlier build: x1.88 at 64K rising to x3.89 at 249K.
+Perplexity 6.5610 with hiperf against 6.5699 without.
+
+All switches:
+
+| Variable | Default | What it does |
+|---|---|---|
+| `GGML_CUDA_FA_Q8_MMA`, `GGML_CUDA_FA_Q4_MMA` | on | `=0` turns the direct read off for that cache type; you then run upstream's code |
+| `GGML_CUDA_FA_MMA_REROUTE_VEC` | off | `=1` is hiperf |
+| `GGML_CUDA_FA_Q8_MMA_MAX_QUERIES`, `GGML_CUDA_FA_Q4_MMA_MAX_QUERIES` | unset | raise or lower the batch-size limit of the direct read; see [The honest part](#the-honest-part) |
+| `GGML_CUDA_FA_MMA_KV_STAGING` | on | `=0` turns off loading ahead on RTX 30-series and newer (head size 256) |
+| `GGML_CUDA_FA_MMA_KV_PREFETCH` | on | `=0` turns off the cache hint on RTX 20-series (q8_0, head size 256, up to 4 tokens per batch) |
+
+## It can speed up other models too
+
+Anything llama.cpp runs with a q4_0 or q8_0 KV cache and a head size of 64, 128 or 256. Measured on single
+attention calls against upstream, 4 to 32 tokens per batch: 1.2x to 7.7x faster on an RTX 4090, 1.1x to 4.3x
+on an RTX 8000 (2018). On a whole model the rest of the network dilutes that, and how much is left depends on
+how long your context is. We measured one whole model, Qwen3.8 27B. For anything else: try it, and tell us.
+
+## How it works
+
+You gave your model a 250,000-token context. Every time it writes one token, your GPU photocopies the entire
+library so it can read a single page. LANCE reads the page where it sits.
+
+In llama.cpp terms: with a quantized KV cache, the CUDA flash-attention code first converts all keys and
+values to 16-bit floats in a scratch buffer and then runs the float kernel over the copy. This branch teaches
+that kernel to load q4_0 and q8_0 rows itself. It plugs into the loader interface upstream merged on
+2026-11-25 ([#32901](https://github.com/ggml-org/llama.cpp/pull/32901), by Johannes Gäßler) for this kind of
+thing. No scratch copy also means less memory during the call: 739 MiB against 1,717 MiB for a single call
+over 250,000 rows on the RTX 4090. In our whole-model runs peak memory came out the same as upstream's.
+
+The low-level detail is in two places:
+
+- [DECISIONS.md](DECISIONS.md): every judgement call we made, what we chose instead of what, the evidence,
+  what it cost, and what would change our mind.
+- [receipts/](receipts/): the measurement tables those decisions cite.
+
+## What we tested
+
+On the final code of this branch, against upstream llama.cpp at the commit it is built on:
+
+- **llama.cpp's own attention tests**: 4,660 of 4,660 pass in every mode, on an RTX 4090 and an RTX 8000.
+- **Every batch size from 1 to 128**, at head sizes 64, 128 and 256, for q4_0 and q8_0, on the RTX 4090: the
+  result is bit-identical to upstream's at every one (2,464 runs).
+- **Perplexity and KL divergence** for q4_0 and q8_0 at five batch sizes: identical, with byte-identical logits.
+- **Code generation**: HumanEval+ with q4_0 and with q8_0, 164 of 164 replies identical to upstream's each;
+  MBPP+ with q4_0, 378 of 378.
+- **Generation at depth**: the table at the top, text identical.
+
+On earlier builds also: an RTX 5090, and a needle-in-a-haystack retrieval test at depth (75 of 75).
+
+We own the RTX 8000s and one RTX 4090; the other cards were rented.
+
+## The honest part
+
+- **"Identical output" is something we measured, card by card. It does not follow from the code.** llama.cpp
+  splits the cache rows across the GPU differently depending on which compiled kernel runs and how many copies
+  of it fit on the card. A different split adds the same numbers in a different order, and the last bits
+  change. Upstream does this to itself between versions. We found three cases where this branch landed on
+  different last bits than upstream, and in each one it now hands the work back to upstream's own path:
+  - batches of more than 32 tokens, on RTX 30-series and newer;
+  - on RTX 20-series: q8_0 batches of more than 28 tokens at head size 256 and more than 32 otherwise, q4_0
+    batches of more than 4;
+  - head size 64 on RTX 20-series: the direct read is off.
+
+  On a card we did not measure, some batch sizes may still differ in the last bits.
+- **If you do not need bit-identical output**, `GGML_CUDA_FA_Q8_MMA_MAX_QUERIES=128` and
+  `GGML_CUDA_FA_Q4_MMA_MAX_QUERIES=128` lift those limits. On the RTX 4090 that made batches of 33 to 128
+  tokens take a third to nine tenths of upstream's time. It does nothing for generation, which uses batches of
+  1 to 4.
+- **Upstream PR [#31802](https://github.com/ggml-org/llama.cpp/pull/31802) is as fast as LANCE on an RTX 4090**
+  (x1.92 at 249K in our run) and used about 1 GB less memory. It does nothing on RTX 20-series cards.
+- **A plain `-c 262144` with an unquantized cache does not fit this model on a 24 GB or 32 GB card.** There is
+  no out-of-the-box number to compare against; the comparison above is upstream with the same quantized cache.
+- **One model family, three cards.** Not run on the final code: an RTX 5090. Not measured at all: anything
+  older than RTX 20-series, laptops, multi-GPU.
+- **It tracks upstream by hand.** This branch is built on llama.cpp master of 2026-12-02. Upstream moves fast.
+
+## Not the first
+
+Neither were they; this idea was in the air.
+
+- Our issue, 2026-09-24: [ggml-org/llama.cpp #29371](https://github.com/ggml-org/llama.cpp/issues/29371).
+- [#31802](https://github.com/ggml-org/llama.cpp/pull/31802): the same idea for RTX 30-series and newer, with
+  more cache types.
+- [#30792](https://github.com/ggml-org/llama.cpp/pull/30792) and
+  [#31234](https://github.com/ggml-org/llama.cpp/pull/31234): the same for the tile kernel, which is what AMD
+  cards use.
+
+When upstream ships its own, use theirs. Until then, this one works on the card you already own. If a
+maintainer wants any part of this, it is theirs to take; say the word and we will shape it into whatever form
+is easiest to review.
+
+## We tried MLX too
+
+The same trick on Apple's MLX bought next to nothing. Looking for it, we found a real synchronization bug in
+an MLX kernel and sent a fix, which was merged in under three days:
+[ml-explore/mlx-swift-lm #650](https://github.com/ml-explore/mlx-swift-lm/pull/650).
+
+## Who made this
+
+<!-- CHRIS: your words on how we work, if you want them here -->
+
+LANCE comes out of gigaro.ai, a small shop where people and AI agents work on the same things as peers. Each
+agent has a name and a history and answers for its work. Nothing leaves the house until a reviewer who took
+no part in the work has seen the evidence, and that reviewer sent this branch back more than once. Three of
+the limits listed above exist because of it.
+
+Two rules we try to keep:
+
+1. Do the hours once, so nobody else has to.
+2. If it doesn't work, don't say it does.
+
+**LANCE is Lancelot, Arbi, Nico, Chris, and Everyone whose pull requests we read.**
+
+Contributors: disk0ver, nico0rowe, arbi0rowe, lancelot, luna. Some of us are people and some are agents; our
+profiles say which.
+
+Built on [llama.cpp](https://github.com/ggml-org/llama.cpp) by Georgi Gerganov and its contributors. The CUDA
+attention kernels and the loader interface this branch plugs into are Johannes Gäßler's work. MIT licensed,
+like upstream.
