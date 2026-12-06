@@ -113,3 +113,23 @@ ran).
 | rtx4090-limit32/flash-attn-ext.tsv | FLASH_ATTN_EXT pass counts, control and four switch arms | RTX 4090 | 2026-12-03 | 106b7f3a9 | 14 |
 | rtx4090-limit32/decode.tsv, code-eval.tsv, perplexity.tsv | Qwen3.8 27B Q4_K_M: generation speed and text identity at 64K and 249K prompt tokens with and without speculative decoding and with scripts/hiperf; HumanEval+ (q4_0, q8_0) and MBPP+ (q4_0) reply identity; perplexity and KL divergence for q4_0 and q8_0 at batch sizes 1, 16, 32, 40, 64 with logits identity | RTX 4090 | 2026-12-03 | 106b7f3a9 | 14 |
 | turing-exact/h2h-106b7f3a9.tsv, flash-attn-ext-106b7f3a9.tsv | the 96 shapes as built against control and the FLASH_ATTN_EXT pass counts in control and five switch arms | RTX 8000 | 2026-12-03 | 106b7f3a9 | 14 |
+
+## Commit ids in these records
+
+The commit ids in the tables above, in the file names and in docs/lance/DECISIONS.md name builds of this branch
+as it was before publication. The published commits have other ids, because author, date and credit line were
+set when the branch was prepared for release; the files are the same. The tree id identifies the content and can
+be compared with `git log --format='%T %h %s'`. Ids of upstream llama.cpp (0df40737, 785322d1) are unaffected.
+
+| id in the records | tree | commit of this branch |
+|---|---|---|
+| b5ee7fd72 | df41bbf01361 | tests: add FLASH_ATTN_EXT cases for q8_0 and q4_0 KV loaded directly on CUDA |
+| 9352d275a | a075382283d2 | tests: add FLASH_ATTN_EXT cases for staged and prefetched q8_0 KV on CUDA |
+| bab5e4fac | 08ee70b213ce | scripts: add lance-warp to run a command with the MMA FA kernel in place of the vec kernel |
+| b20214aea | 8ee6672c40b1 | docs: add the decision records of the direct quantized K/V load in the CUDA MMA FA kernel |
+| 264f7f0bc | 612f5f952e66 | ggml-cuda: limit the direct q8_0/q4_0 K/V load with head size 256 |
+| 68329ca96 | 668054f124a8 | docs: remove the first head-to-head tables from the LANCE receipts |
+| 71fd4508e | 1621e01cb496 | docs: record the measurement of 29 to 31 queries for the Turing q8_0 limit |
+| 3f5ba07da | 1d6de9184c41 | the tree of 71fd4508e plus the file `.gitea/publication.json`; not a commit of this branch |
+| 459c0d3e8 | b51238d6ae3a | ggml-cuda: use the conversion for quantized K/V with head size 64 on Turing |
+| 106b7f3a9 | f8a17d402956 | the tree of "ggml-cuda: limit the direct q8_0/q4_0 K/V load to 32 queries from Ampere" plus the file `.gitea/publication.json`; not a commit of this branch |
