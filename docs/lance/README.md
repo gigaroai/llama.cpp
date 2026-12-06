@@ -146,14 +146,18 @@ We own the RTX 8000s and one RTX 4090; the other cards were rented.
 ## Doesn't a q4_0 cache hurt quality?
 
 It changes the output. Whether that costs you anything depends on the model and on what you ask of it, so measure your own
-case. What we measured: Qwen3.8 27B, Q4_K_M weights, one RTX 4090, this branch, the three cache types and nothing else
-changed.
+case. What we measured: Qwen3.8 27B, Q4_K_M weights, one RTX 4090, this branch. In the coding runs the cache type is the
+only thing that differs between the three.
 
 | KV cache | HumanEval+ | MBPP+ | Perplexity against f16 | Same top token as f16 |
 |---|---|---|---|---|
 | f16 | 147 of 164 | 289 of 378 | | |
 | q8_0 | 147 of 164 | 287 of 378 | +0.56% | 98.9% |
 | q4_0 | 147 of 164 | 288 of 378 | +0.81% | 97.4% |
+
+The two right-hand columns come from separate perplexity runs, and those are not as clean a comparison: the q4_0 run
+used a micro-batch of 4 tokens where the f16 and q8_0 runs used 32, so part of the q4_0 difference there may come from
+the batch size and not from the cache type.
 
 On these two coding benchmarks the three are level: no pair differs by more than two tasks, and none of the differences is
 statistically distinguishable. The text is not the same, though. With q4_0 the model wrote the same solution as with f16
