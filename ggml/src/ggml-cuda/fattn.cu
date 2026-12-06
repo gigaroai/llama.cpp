@@ -557,8 +557,8 @@ static bool ggml_cuda_flash_attn_ext_mma_f16_shall_use_quant(const int cc, const
                 return false;
             }
             static const int64_t n_batch_max_env = ggml_cuda_flash_attn_ext_mma_f16_get_env_max_queries("GGML_CUDA_FA_Q4_MMA_MAX_QUERIES");
-            // from Ampere 128 queries, 64 with head size 256; on Turing q4_0 was not measured with more than 4 queries; see docs/lance/DECISIONS.md #4 and #6
-            n_batch_max = n_batch_max_env > 0 ? n_batch_max_env : (ampere_mma_available(cc) ? (K->ne[0] == 256 ? 64 : 128) : 4);
+            // from Ampere 128 queries, 64 with head size 256; on Turing 4 queries, none with head size 64; see docs/lance/DECISIONS.md #4, #6 and #11
+            n_batch_max = n_batch_max_env > 0 ? n_batch_max_env : (ampere_mma_available(cc) ? (K->ne[0] == 256 ? 64 : 128) : (K->ne[0] == 64 ? 0 : 4));
         } break;
         case GGML_TYPE_Q8_0: {
             static const bool enabled = [] {
@@ -570,7 +570,7 @@ static bool ggml_cuda_flash_attn_ext_mma_f16_shall_use_quant(const int cc, const
             }
             static const int64_t n_batch_max_env = ggml_cuda_flash_attn_ext_mma_f16_get_env_max_queries("GGML_CUDA_FA_Q8_MMA_MAX_QUERIES");
             // from Ampere 128 queries, 56 with head size 256; on Turing 32 queries, 28 with head size 256; see docs/lance/DECISIONS.md #6 and #9
-            n_batch_max = n_batch_max_env > 0 ? n_batch_max_env : (ampere_mma_available(cc) ? (K->ne[0] == 256 ? 56 : 128) : (K->ne[0] == 256 ? 28 : 32));
+            n_batch_max = n_batch_max_env > 0 ? n_batch_max_env : (ampere_mma_available(cc) ? (K->ne[0] == 256 ? 56 : 128) : (K->ne[0] == 256 ? 28 : (K->ne[0] == 64 ? 0 : 32)));
         } break;
         default:
             return false;
