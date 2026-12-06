@@ -1,0 +1,7 @@
+arm	tree	env	launch_logger	rc	passed	backends	FAIL_lines	wall_s
+control	control	{}	False	0	4634/4634 tests passed	2/2 backends passed	0	183
+default	candidate	{}	True	0	4660/4660 tests passed	2/2 backends passed	0	197
+reroute_vec	candidate	{'GGML_CUDA_FA_MMA_REROUTE_VEC': '1'}	False	0	4660/4660 tests passed	2/2 backends passed	0	196
+direct_off	candidate	{'GGML_CUDA_FA_Q8_MMA': '0', 'GGML_CUDA_FA_Q4_MMA': '0'}	False	0	4660/4660 tests passed	2/2 backends passed	0	196
+prefetch0	candidate	{'GGML_CUDA_FA_MMA_KV_PREFETCH': '0'}	False	0	4660/4660 tests passed	2/2 backends passed	0	198
+staging0	candidate	{'GGML_CUDA_FA_MMA_KV_STAGING': '0'}	True	0	4660/4660 tests passed	2/2 backends passed	0	196

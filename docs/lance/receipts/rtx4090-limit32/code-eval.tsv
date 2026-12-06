@@ -1,0 +1,7 @@
+dataset	kv_type	ctx	arm	tasks	base_pass	plus_pass	raw_replies_identical_to_control
+humaneval	q4_0	262144	control	164	152	147	-
+humaneval	q4_0	262144	default	164	152	147	164/164
+humaneval	q8_0	131072	control	164	153	147	-
+humaneval	q8_0	131072	default	164	153	147	164/164
+mbpp	q4_0	262144	control	378	339	288	-
+mbpp	q4_0	262144	default	378	339	288	378/378
