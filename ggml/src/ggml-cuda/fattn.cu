@@ -487,9 +487,94 @@ static void ggml_cuda_flash_attn_ext_mma_f16_switch_head_size(ggml_backend_cuda_
     }
 }
 
+// Head sizes for which the MMA kernel is compiled for quantized K/V data.
+template <ggml_type type_K, ggml_type type_V>
+static void ggml_cuda_flash_attn_ext_mma_f16_switch_head_size_quant(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
+    const ggml_tensor * K = dst->src[1];
+    const ggml_tensor * V = dst->src[2];
+
+    GGML_ASSERT(V->ne[0] == K->ne[0]);
+    switch (K->ne[0]) {
+        case 64:
+            ggml_cuda_flash_attn_ext_mma_f16_switch_ncols2< 64,  64, type_K, type_V>(ctx, dst);
+            break;
+        case 128:
+            ggml_cuda_flash_attn_ext_mma_f16_switch_ncols2<128, 128, type_K, type_V>(ctx, dst);
+            break;
+        case 256:
+            ggml_cuda_flash_attn_ext_mma_f16_switch_ncols2<256, 256, type_K, type_V>(ctx, dst);
+            break;
+        default:
+            GGML_ABORT("fatal error");
+    }
+}
+
+// Whether the MMA kernel reads quantized K/V data directly instead of from a conversion to FP16.
+// Only on NVIDIA GPUs and only for the ops that the template instances and performance measurements cover.
+static bool ggml_cuda_flash_attn_ext_mma_f16_shall_use_quant(const int cc, const ggml_tensor * dst) {
+#if defined(GGML_USE_HIP) || defined(GGML_USE_MUSA)
+    GGML_UNUSED_VARS(cc, dst);
+    return false;
+#else
+    const ggml_tensor * Q    = dst->src[0];
+    const ggml_tensor * K    = dst->src[1];
+    const ggml_tensor * V    = dst->src[2];
+    const ggml_tensor * mask = dst->src[3];
+
+    if (!turing_mma_available(cc) || K->type != V->type) {
+        return false;
+    }
+
+    if ((K->type != GGML_TYPE_Q4_0 || !GGML_CUDA_FA_Q4_0_Q4_0) && (K->type != GGML_TYPE_Q8_0 || !GGML_CUDA_FA_Q8_0_Q8_0)) {
+        return false;
+    }
+
+    // With more queries the conversion to FP16 is shared by more of them and the direct load stops being faster.
+    // On Turing this happens earlier, with head size 256 from 13 queries.
+    const int64_t max_queries = ampere_mma_available(cc) ? 32 : 8;
+    if (K->ne[0] != V->ne[0] || (K->ne[0] != 64 && K->ne[0] != 128 && K->ne[0] != 256) || Q->ne[1] > max_queries) {
+        return false;
+    }
+
+    // K/V rows that are not a multiple of 4 bytes, K/V rows read through kv_rows and masks with a head dimension use the conversion.
+    if (K->nb[1] % sizeof(half2) != 0 || V->nb[1] % sizeof(half2) != 0 || dst->src[5] != nullptr || (mask && mask->ne[2] != 1)) {
+        return false;
+    }
+
+    // The sparse kernels only read FP16 data and take precedence, this mirrors their selection in
+    // ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1 and ggml_cuda_flash_attn_ext_mma_f16_case.
+    const int ncols2 = ggml_cuda_flash_attn_ext_mma_f16_get_ncols2(cc, dst);
+    const int ncols1 = ggml_cuda_flash_attn_ext_mma_f16_may_use_sparse(K->ne[0], V->ne[0], 64/ncols2, ncols2) && Q->ne[1] > 32/ncols2 ? 64/ncols2 : 1;
+    if (ggml_cuda_flash_attn_ext_mma_f16_may_use_sparse(K->ne[0], V->ne[0], ncols1, ncols2) &&
+            ggml_cuda_flash_attn_ext_mma_f16_shall_use_sparse(cc, dst, ncols1, ncols2)) {
+        return false;
+    }
+
+    return true;
+#endif // defined(GGML_USE_HIP) || defined(GGML_USE_MUSA)
+}
+
 static void ggml_cuda_flash_attn_ext_mma_f16(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
     const ggml_tensor * K = dst->src[1];
     const ggml_tensor * V = dst->src[2];
+
+#if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+    if (ggml_cuda_flash_attn_ext_mma_f16_shall_use_quant(ggml_cuda_info().devices[ggml_cuda_get_device()].cc, dst)) {
+        if constexpr (GGML_CUDA_FA_Q4_0_Q4_0) {
+            if (K->type == GGML_TYPE_Q4_0 && V->type == GGML_TYPE_Q4_0) {
+                ggml_cuda_flash_attn_ext_mma_f16_switch_head_size_quant<GGML_TYPE_Q4_0, GGML_TYPE_Q4_0>(ctx, dst);
+                return;
+            }
+        }
+        if constexpr (GGML_CUDA_FA_Q8_0_Q8_0) {
+            if (K->type == GGML_TYPE_Q8_0 && V->type == GGML_TYPE_Q8_0) {
+                ggml_cuda_flash_attn_ext_mma_f16_switch_head_size_quant<GGML_TYPE_Q8_0, GGML_TYPE_Q8_0>(ctx, dst);
+                return;
+            }
+        }
+        GGML_ABORT("fatal error");
+    }
+#endif // !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
 
     if constexpr (GGML_CUDA_FA_F16_F16) {
         if (K->type == GGML_TYPE_F16 && V->type == GGML_TYPE_F16) {
@@ -900,9 +985,12 @@ size_t ggml_cuda_flash_attn_ext_get_alloc_size(int device, const ggml_tensor * d
 
     switch (kernel) {
         case BEST_FATTN_KERNEL_TILE:
-        case BEST_FATTN_KERNEL_MMA_F16:
             need_f16_K = true;
             need_f16_V = true;
+            break;
+        case BEST_FATTN_KERNEL_MMA_F16:
+            need_f16_K = !ggml_cuda_flash_attn_ext_mma_f16_shall_use_quant(ggml_cuda_info().devices[device].cc, dst);
+            need_f16_V = need_f16_K;
             break;
         case BEST_FATTN_KERNEL_VEC: {
             const bool f16_fallback = ggml_cuda_get_fattn_vec_case(Q->ne[0], K->type, V->type) == nullptr;

@@ -10644,6 +10644,45 @@ struct test_flash_attn_ext_mask_bcast : public test_flash_attn_ext {
     }
 };
 
+// quantized K/V as views of a buffer that has one more block per row, so the row pitch is an odd number of blocks
+struct test_flash_attn_ext_odd_pitch : public test_flash_attn_ext {
+    const bool odd_k_pitch;
+    const bool odd_v_pitch;
+
+    test_flash_attn_ext_odd_pitch(ggml_type type_KV, bool odd_k_pitch, bool odd_v_pitch)
+        : test_flash_attn_ext(64, 64, 1, {4, 1}, 128, 4, true, false, 0, 0, GGML_PREC_F32, type_KV, type_KV),
+          odd_k_pitch(odd_k_pitch), odd_v_pitch(odd_v_pitch) {}
+
+    std::string vars() override {
+        return test_flash_attn_ext::vars() + "," + VARS_TO_STR2(odd_k_pitch, odd_v_pitch);
+    }
+
+    ggml_tensor * build_graph(ggml_context * ctx) override {
+        ggml_tensor * q = ggml_new_tensor_4d(ctx, GGML_TYPE_F32, hsk, nb, nh*nr23[0], nr23[1]);
+        ggml_set_name(q, "q");
+
+        auto const &create_view = [&](ggml_type type, int64_t hs, bool odd_pitch) -> ggml_tensor * {
+            ggml_tensor * t0 = ggml_new_tensor_4d(ctx, type, hs + (odd_pitch ? ggml_blck_size(type) : 0), kv, nh, nr23[1]);
+            return ggml_view_4d(ctx, t0, hs, kv, nh, nr23[1], t0->nb[1], t0->nb[2], t0->nb[3], 0);
+        };
+
+        ggml_tensor * k = create_view(type_K, hsk, odd_k_pitch);
+        ggml_set_name(k, "k");
+
+        ggml_tensor * v = create_view(type_V, hsv, odd_v_pitch);
+        ggml_set_name(v, "v");
+
+        ggml_tensor * m = ggml_new_tensor_4d(ctx, GGML_TYPE_F16, kv, nb, 1, nr23[1]);
+        ggml_set_name(m, "m");
+
+        ggml_tensor * out = ggml_flash_attn_ext(ctx, q, k, v, m, 1.0f/sqrtf(hsk), max_bias, logit_softcap);
+        ggml_prec_set_acc(out, prec);
+        ggml_set_name(out, "out");
+
+        return out;
+    }
+};
+
 // GGML_OP_FLASH_ATTN_EXT with kv_rows: each q slice attends to its own list of K/V cache rows
 struct test_flash_attn_ext_kv_rows : public test_case {
     const int64_t hs;
@@ -15408,6 +15447,25 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
     test_cases.emplace_back(new test_flash_attn_ext(256, 256, 2, {16, 1},  1025,  64, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q8_0, {0, 2, 1, 3}));
     test_cases.emplace_back(new test_flash_attn_ext(256, 256, 2, {16, 1}, 16384,   1, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q8_0));
 
+    // q8_0 and q4_0 KV at the numbers of queries where CUDA switches between loading them directly and converting them to f16
+    for (ggml_type type_KV : { GGML_TYPE_Q8_0, GGML_TYPE_Q4_0, }) {
+        for (int nb : { 3, 8, 9, 32, 33, }) {
+            test_cases.emplace_back(new test_flash_attn_ext(128, 128, 4, {4, 1}, 2048, nb, true, false, 0, 0, GGML_PREC_F32, type_KV, type_KV));
+        }
+    }
+    test_cases.emplace_back(new test_flash_attn_ext( 64,  64, 4, {4, 1},  7680,   1, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q4_0, GGML_TYPE_Q4_0));
+    // q4_0 KV with a long context and GQA ratios 2, 4, 8
+    test_cases.emplace_back(new test_flash_attn_ext(256, 256, 4, {4, 1}, 65280,   4, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q4_0, GGML_TYPE_Q4_0));
+    for (int nr2 : { 2, 4, 8, }) {
+        test_cases.emplace_back(new test_flash_attn_ext(256, 256, 4, {nr2, 1}, 65536, 4, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q4_0, GGML_TYPE_Q4_0));
+    }
+    // q8_0 and q4_0 KV with a row pitch of an odd number of blocks
+    for (ggml_type type_KV : { GGML_TYPE_Q8_0, GGML_TYPE_Q4_0, }) {
+        test_cases.emplace_back(new test_flash_attn_ext_odd_pitch(type_KV, true,  false));
+        test_cases.emplace_back(new test_flash_attn_ext_odd_pitch(type_KV, false, true));
+        test_cases.emplace_back(new test_flash_attn_ext_odd_pitch(type_KV, true,  true));
+    }
+
     // Dense Q8 KV pre-dequantization: both query thresholds and a partial final tile.
     test_cases.emplace_back(new test_flash_attn_ext(64, 64, 1, {8, 1}, 4096, 1024, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q8_0, {0, 2, 1, 3}, false));
     test_cases.emplace_back(new test_flash_attn_ext(64, 64, 1, {8, 1}, 8192,  512, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q8_0, {0, 2, 1, 3}, false));
@@ -15525,6 +15583,10 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
     // sparse mask + quantized cache
     test_cases.emplace_back(new test_flash_attn_ext(128, 128, 1, { 8, 1}, 4096,  1, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q8_0, {0, 1, 2, 3}, true, false, 512));
     test_cases.emplace_back(new test_flash_attn_ext(128, 128, 1, { 8, 1}, 4096, 64, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q8_0, {0, 1, 2, 3}, true, false, 512));
+    test_cases.emplace_back(new test_flash_attn_ext(256, 256, 1, { 8, 1}, 4096,  1, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q8_0, {0, 1, 2, 3}, true, false, 512));
+    test_cases.emplace_back(new test_flash_attn_ext(256, 256, 1, { 8, 1}, 4096,  4, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q8_0, {0, 1, 2, 3}, true, false, 512));
+    test_cases.emplace_back(new test_flash_attn_ext(512, 512, 1, { 8, 1}, 4096,  1, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q8_0, {0, 1, 2, 3}, true, false, 512));
+    test_cases.emplace_back(new test_flash_attn_ext(512, 512, 1, { 8, 2}, 4096,  3, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q8_0, {0, 1, 2, 3}, true, false, 768));
 
     // Qwen QSA: 256/256, gqa 12, budget 2048.
     test_cases.emplace_back(new test_flash_attn_ext(256, 256, 2, {12, 1}, 8192, 1, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_F16, GGML_TYPE_F16, {0, 1, 2, 3}, true, false, 2048));

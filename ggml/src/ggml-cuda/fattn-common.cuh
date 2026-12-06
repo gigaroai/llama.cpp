@@ -699,6 +699,116 @@ static __device__ __forceinline__ void dequantize_V_q8_0(const void * GGML_CUDA_
     }
 }
 
+// Number of half2 per element of the type that ggml_cuda_fattn_kv_dtype returns for K/V data, quantized data is addressed in blocks.
+template <typename T_KV>
+static constexpr __host__ __device__ int ggml_cuda_fattn_kv_ne2() {
+    if constexpr (std::is_same_v<T_KV, half2>) {
+        return 1;
+    } else if constexpr (std::is_same_v<T_KV, block_q4_0>) {
+        return QK4_0/2;
+    } else if constexpr (std::is_same_v<T_KV, block_q8_0>) {
+        return QK8_0/2;
+    } else {
+        static_assert(std::is_same_v<T_KV, void>, "bad type");
+        return 0;
+    }
+}
+
+// Like for q8_0 below. The conversion to FP16 calculates d*q - 8*d as float,
+// its result is never a negative zero and for an infinite d it is always NaN.
+static __device__ __forceinline__ void flash_attn_dequantize_block(const block_q4_0 * GGML_CUDA_RESTRICT x, half2 * GGML_CUDA_RESTRICT dst) {
+#if defined(FP16_AVAILABLE) && !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+    const half d = x->d;
+    uint16_t d_bits;
+    memcpy(&d_bits, &d, sizeof(half));
+    d_bits &= 0x7FFF;
+    if (d_bits == 0 || d_bits >= 0x7C00) {
+        const half2 fill = __half2half2(__ushort_as_half(d_bits == 0 ? 0x0000 : 0x7E00));
+#pragma unroll
+        for (int l = 0; l < QK4_0/2; ++l) {
+            dst[l] = fill;
+        }
+        return;
+    }
+
+    // Blocks are only aligned to 2 bytes.
+    uint32_t qs[QK4_0/8];
+#pragma unroll
+    for (int l = 0; l < QK4_0/2; l += 8) {
+        ggml_cuda_memcpy_1<8, 2>(qs + l/4, x->qs + l);
+    }
+
+    const half2 d2   = __half2half2(d);
+    const half2 bias = __half2half2(__ushort_as_half(0x6408)); // 1024 + 8
+
+#pragma unroll
+    for (int l = 0; l < QK4_0/8; ++l) {
+        // The low nibbles are the first half of the block, the high nibbles are the second half.
+#pragma unroll
+        for (int n = 0; n < 2; ++n) {
+            const uint32_t u   = (qs[l] >> (4*n)) & 0x0F0F0F0Fu;
+            const uint32_t u01 = __byte_perm(u, 0x64646464u, 0x4140);
+            const uint32_t u23 = __byte_perm(u, 0x64646464u, 0x4342);
+
+            half2 q01;
+            half2 q23;
+            memcpy(&q01, &u01, sizeof(half2));
+            memcpy(&q23, &u23, sizeof(half2));
+
+            q01 = __hmul2(d2, __hsub2(q01, bias));
+            q23 = __hmul2(d2, __hsub2(q23, bias));
+
+            // d*0 has the sign of d, clear it.
+            uint32_t r01;
+            uint32_t r23;
+            memcpy(&r01, &q01, sizeof(half2));
+            memcpy(&r23, &q23, sizeof(half2));
+            r01 &= (((u >>  0) & 0xFF) == 8 ? 0xFFFF0000u : 0xFFFFFFFFu) & (((u >>  8) & 0xFF) == 8 ? 0x0000FFFFu : 0xFFFFFFFFu);
+            r23 &= (((u >> 16) & 0xFF) == 8 ? 0xFFFF0000u : 0xFFFFFFFFu) & (((u >> 24) & 0xFF) == 8 ? 0x0000FFFFu : 0xFFFFFFFFu);
+            memcpy(dst + n*(QK4_0/4) + 2*l + 0, &r01, sizeof(half2));
+            memcpy(dst + n*(QK4_0/4) + 2*l + 1, &r23, sizeof(half2));
+        }
+    }
+#else
+    GGML_UNUSED_VARS(x, dst);
+    NO_DEVICE_CODE;
+#endif // defined(FP16_AVAILABLE) && !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+}
+
+// Dequantize a whole block to FP16, the values are the same as when converting the data to FP16 beforehand.
+// q + 128 is put into the mantissa of 1024 where it is exact, so the only rounding is that of the product with d.
+static __device__ __forceinline__ void flash_attn_dequantize_block(const block_q8_0 * GGML_CUDA_RESTRICT x, half2 * GGML_CUDA_RESTRICT dst) {
+#if defined(FP16_AVAILABLE) && !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+    // Blocks are only aligned to 2 bytes.
+    uint32_t qs[QK8_0/4];
+#pragma unroll
+    for (int l = 0; l < QK8_0; l += 8) {
+        ggml_cuda_memcpy_1<8, 2>(qs + l/4, x->qs + l);
+    }
+
+    const half2 d    = __half2half2(x->d);
+    const half2 bias = __half2half2(__ushort_as_half(0x6480)); // 1024 + 128
+
+#pragma unroll
+    for (int l = 0; l < QK8_0/4; ++l) {
+        const uint32_t u   = qs[l] ^ 0x80808080u; // q + 128
+        const uint32_t u01 = __byte_perm(u, 0x64646464u, 0x4140);
+        const uint32_t u23 = __byte_perm(u, 0x64646464u, 0x4342);
+
+        half2 q01;
+        half2 q23;
+        memcpy(&q01, &u01, sizeof(half2));
+        memcpy(&q23, &u23, sizeof(half2));
+
+        dst[2*l + 0] = __hmul2(d, __hsub2(q01, bias));
+        dst[2*l + 1] = __hmul2(d, __hsub2(q23, bias));
+    }
+#else
+    GGML_UNUSED_VARS(x, dst);
+    NO_DEVICE_CODE;
+#endif // defined(FP16_AVAILABLE) && !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+}
+
 template <int warp_size, int nwarps, int I, int J, int stride_tile,
               bool use_cp_async, bool oob_check, bool use_sparse, bool KV_indirection, bool use_swizzle,
               typename T_src, typename T_dst>
@@ -928,6 +1038,73 @@ struct flash_attn_load_tile_impl<warp_size, nwarps, I, J, stride_tile, false, oo
     }
 };
 
+// Quantized K/V data is dequantized to FP16 while it is loaded, the tile has the same layout as for FP16 data.
+// KV points to the first block to load and stride_KV is the number of blocks per K/V row.
+// Each thread dequantizes whole blocks in registers, so there is no variant with cp_async.
+template <int warp_size, int nwarps, int I, int J, int stride_tile, bool oob_check, bool use_sparse, bool KV_indirection, bool use_swizzle, typename T_src>
+struct flash_attn_load_tile_impl<warp_size, nwarps, I, J, stride_tile, false, oob_check, use_sparse, KV_indirection, use_swizzle, T_src, half2> {
+    static __device__ __forceinline__ void load(
+            const T_src * const __restrict__ KV, half2 * const __restrict__ tile_KV, const int D2, const int stride_KV,
+            const int k_VKQ_0, const int i_sup, const int32_t * const __restrict__ indices) {
+        constexpr int cpy_nb = 16;
+        constexpr int cpy_ne = cpy_nb / 4;
+        constexpr int block_ne2 = ggml_cuda_fattn_kv_ne2<T_src>();
+
+        static_assert(!use_sparse, "sparse gather not implemented for quantized K/V data");
+        static_assert(block_ne2 % cpy_ne == 0, "bad block size");
+        static_assert(J % (2*block_ne2) == 0, "bad J");
+        GGML_UNUSED(indices);
+
+        // One thread per block, a warp loads as many rows at once as it has threads for.
+        constexpr int blocks_per_row = J / (2*block_ne2);
+        static_assert(warp_size % blocks_per_row == 0, "bad J");
+        constexpr int stride_i = warp_size / blocks_per_row;
+
+        const int ib = threadIdx.x % blocks_per_row;
+        if (ib*block_ne2 >= D2) {
+            return;
+        }
+
+#pragma unroll
+        for (int i0 = 0; i0 < I; i0 += nwarps*stride_i) {
+            const int i = i0 + threadIdx.y*stride_i + threadIdx.x / blocks_per_row;
+
+            if (i0 + nwarps*stride_i > I && i >= I) {
+                break;
+            }
+
+            __align__(16) half2 tmp[block_ne2];
+            if (!oob_check || i < i_sup) {
+                int64_t i_KV = k_VKQ_0 + i;
+                if constexpr (KV_indirection) {
+                    // K/V rows given per mask column, negative rows are padding
+                    i_KV = indices ? max(indices[k_VKQ_0 + i], 0) : i_KV;
+                }
+                flash_attn_dequantize_block(KV + i_KV*stride_KV + ib, tmp);
+            } else {
+#pragma unroll
+                for (int l = 0; l < block_ne2; ++l) {
+                    tmp[l] = make_half2(0.0f, 0.0f);
+                }
+            }
+
+#pragma unroll
+            for (int l = 0; l < block_ne2; l += cpy_ne) {
+                const int k = ib*block_ne2 + l;
+
+                half2 * dst;
+                if constexpr (use_swizzle) {
+                    dst = ggml_cuda_mma::swizzle<stride_tile>(tile_KV, i*stride_tile + k, i);
+                } else {
+                    dst = tile_KV + i*stride_tile + k;
+                }
+
+                ggml_cuda_memcpy_1<cpy_nb>(dst, tmp + l);
+            }
+        }
+    }
+};
+
 template <int warp_size, int nwarps, int I, int J, int stride_tile, bool use_cp_async, bool oob_check, bool use_sparse, bool KV_indirection, bool use_swizzle, typename T_src, typename T_dst>
 static __device__ __forceinline__ void flash_attn_load_tile(
         const T_src * const __restrict__ KV, T_dst * const __restrict__ tile_KV, const int D2, const int stride_KV,
@@ -941,6 +1118,10 @@ template <ggml_type type>
 static __host__ __device__ auto ggml_cuda_fattn_kv_dtype() {
     if constexpr (type == GGML_TYPE_F16) {
         return half2{};
+    } else if constexpr (type == GGML_TYPE_Q4_0) {
+        return block_q4_0{};
+    } else if constexpr (type == GGML_TYPE_Q8_0) {
+        return block_q8_0{};
     } else {
         static_assert(type == -1, "bad type");
     }
