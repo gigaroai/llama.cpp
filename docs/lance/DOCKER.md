@@ -26,9 +26,24 @@ Set `LANCE_CUDA_ARCH` to your card's generation: `75-real` for RTX 20-series, `8
 takes hours. Give the same value on every `docker compose` command (or put it in `docs/lance/.env`); the image
 name does not record it, so a later `up --build` without it starts the long build.
 
-On a machine with several GPUs the service takes all of them. To pin one, add a second file with
-`-f your-override.yml` that sets `device_ids: ["0"]` in place of `count: all` under
-`deploy.resources.reservations.devices`.
+On a machine with several GPUs the service takes all of them. To pin one, put this in a second file, for
+example `gpu.yml`, with the index `nvidia-smi` shows for the card:
+
+```yaml
+services:
+  llama-server:
+    deploy:
+      resources:
+        reservations:
+          devices: !override
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+```
+
+and name both files on every command: `docker compose -f docs/lance/docker-compose.yml -f gpu.yml up --build`.
+The `!override` tag is needed (Docker Compose 2.24.4 or newer): without it Compose adds the entry to the list
+and keeps `count: all`, which is not a valid reservation. This is the form our test used, with Compose 2.32.4.
 
 The server listens on port 8080 of the host, on 127.0.0.1 only. No API key is configured; set `LANCE_BIND=0.0.0.0`
 only on a network you trust.
