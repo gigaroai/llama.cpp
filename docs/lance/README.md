@@ -24,7 +24,8 @@ Theme song: [Dryer Core](https://youtu.be/K_6vbhXTOSQ)
 
 **LANCE makes llama.cpp read a quantized KV cache where it sits, instead of unpacking it to 16-bit floats
 first.** With a long context that unpacking is most of what your GPU does for every token. Skip it and
-generation gets faster the longer the context is. The text that comes out is the same.
+the gain over upstream grows with the context: both get slower as the context fills, this branch much less.
+The text that comes out is the same.
 
 **Implemented kernels: NVIDIA** (RTX 20-series and newer). AMD cards could likely benefit from the same idea;
 others are working on that, see [Not the first](#not-the-first).
@@ -55,8 +56,13 @@ git clone https://github.com/gigaroai/llama.cpp -b lance-v1
 cd llama.cpp
 cmake -B build -DGGML_CUDA=ON
 cmake --build build -j
-./build/bin/llama-server -m model.gguf -fa on -ctk q4_0 -ctv q4_0 -c 262144
+./build/bin/llama-server -m model.gguf -fa on -ctk q4_0 -ctv q4_0 -c 262144 \
+    --spec-type draft-mtp --spec-draft-n-max 2
 ```
+
+The last line switches on speculative decoding with 2 draft tokens, which is how the numbers above were measured
+and which Qwen3.8 supports. Leave it out for a model that cannot draft. Without speculative decoding, generation
+in the default mode runs at upstream's speed, and [hiperf](#modes) is the switch that helps.
 
 That is all. No flag turns LANCE on. It is used whenever the KV cache is quantized and keys and values have
 the same type: `-ctk q4_0 -ctv q4_0` or `-ctk q8_0 -ctv q8_0`. Everything else is llama.cpp as you know it;

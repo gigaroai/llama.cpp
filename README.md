@@ -26,9 +26,9 @@ Theme song: [Dryer Core](https://youtu.be/K_6vbhXTOSQ)
 
 > **This is a fork of [llama.cpp](https://github.com/ggml-org/llama.cpp).** It adds one thing: with a quantized
 > KV cache (`-ctk q4_0 -ctv q4_0` or `q8_0`), the CUDA attention kernel reads the cache directly and no longer
-> unpacks it to 16-bit floats for every token. Same text out, faster the longer your context is.
+> unpacks it to 16-bit floats for every token. Same text out, and the gain over upstream grows with your context.
 >
-> | Qwen3.8 27B, q4_0 KV cache, one RTX 4090, tokens per second | upstream | LANCE | |
+> | Qwen3.8 27B, q4_0 KV cache, speculative decoding (2 draft tokens), one RTX 4090, tokens per second | upstream | LANCE | |
 > |---|---|---|---|
 > | 64K tokens already in context | 57.8 | 74.5 | x1.29 |
 > | 249K tokens already in context | 30.9 | 58.9 | x1.90 |
@@ -36,8 +36,12 @@ Theme song: [Dryer Core](https://youtu.be/K_6vbhXTOSQ)
 > ```sh
 > git clone https://github.com/gigaroai/llama.cpp -b lance-v1 && cd llama.cpp
 > cmake -B build -DGGML_CUDA=ON && cmake --build build -j
-> ./build/bin/llama-server -m model.gguf -fa on -ctk q4_0 -ctv q4_0 -c 262144
+> ./build/bin/llama-server -m model.gguf -fa on -ctk q4_0 -ctv q4_0 -c 262144 \
+>     --spec-type draft-mtp --spec-draft-n-max 2
 > ```
+>
+> The last line of the command is speculative decoding, which the numbers above use and Qwen3.8 supports. Without
+> it, generation in the default mode runs at upstream's speed; `scripts/hiperf` is the switch for that case.
 >
 > NVIDIA RTX 20-series and newer. No flag turns it on. What it does, what we tested, the limits and the
 > honest part: **[docs/lance/README.md](docs/lance/README.md)**.
