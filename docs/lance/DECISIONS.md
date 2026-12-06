@@ -91,3 +91,44 @@ named. receipts: docs/lance/receipts/
 - Would change if: the q8_0 exception is traced to the direct load (then the claim is narrowed or the q8_0 limit
   lowered, as a new entry); or any default-mode difference from control is found that control does not also
   show against itself.
+
+## 6. With head size 256 the direct load stops at 56 queries (q8_0) and 64 queries (q4_0)
+
+- Decided: 2026-12-03. From Ampere the built-in limits with head size 256 are 56 queries for q8_0 and 64 for
+  q4_0. Head sizes 64 and 128 keep 128. Turing is unchanged (32 and 4). This replaces the head-size-256 part of
+  entry 4, and the q8_0 limit of 128 that predates these records. The environment overrides still work.
+- Instead of: 128 for both (entry 4); or 80 for both, the largest limit under which every result is bit-identical
+  to control on the card measured.
+- Evidence: RTX 5090, head size 256 (4 K/V heads, 6 query heads per K/V head), default against control. Every
+  query count from 1 to 128 at 8192 rows: results differ at 81-88, 97-104 and 113-120 queries, the counts where
+  the kernel's general stream-k fixup runs, and are bit-identical at all other counts; head sizes 64 and 128 are
+  bit-identical at every count. Time default / control at 8192, 32768 and 131072 rows, two passes: q8_0 0.88 /
+  0.50 / 0.45 with 16 queries, 1.02 / 0.88 / 0.87 with 56, 1.11 / 0.93 / 0.91 with 64, 1.18 / 1.07 / 1.06 with
+  128; q4_0 0.65 / 0.50 / 0.48 with 16, 0.95 / 0.94 / 0.95 with 64, 0.99 / 0.99 / 1.00 with 80, 1.11 / 1.09 /
+  1.12 with 128. Head size 128 with 128 queries: 0.92. In the differing shapes the direct result is bit-identical
+  to the result of this kernel's previous implementation and of upstream 785322d1 (2026-11) in 15 of 15 shapes;
+  it is control at 0df40737 whose conversion result changed there, and whose time halved (131072 rows, 100
+  queries: 4722 us to 2450 us; direct 2652 us both times). Error against a double-precision reference is equal
+  within 1.1% for both. receipts: docs/lance/receipts/
+- Cost: between the new limits and 80 queries the direct load would still save the FP16 scratch memory and, from
+  32768 rows, some time; that is given up. q4_0 stops at 64 and not 80 because the differing counts follow from
+  the block count of the card and 81 was measured on one card only; 64 was also measured bit-identical on an RTX
+  4090. Which upstream change altered the conversion result was not looked up. Not measured: these limits on an
+  RTX 4090 or an Ampere card above 64 queries; head size 256 with a K/V head layout other than 4 x 6.
+- Would change if: a query count up to the limit is measured to differ from control or to be more than 3% slower
+  on an Ampere or newer card (lower it); or the general-fixup difference to control is explained and removed
+  (then the limit is set by time alone).
+
+## 7. The identity claim names its reference: control of the same commit, up to the limits of entry 6
+
+- Decided: 2026-12-03. "Output identical to upstream" is claimed for default mode against control at the base
+  commit of this branch, within the limits of entry 6. This closes the open exception of entry 5.
+- Instead of: keeping limits of 128 and stating the exception; or dropping the claim.
+- Evidence: the exception of entry 5 was the direct load. Control run twice on the RTX 5090 gave 164 of 164
+  identical HumanEval+ replies with q8_0 K/V (and identical to a run on another host and driver); default differed
+  from control in the same 2 tasks on both days, whose first prompt batches were 104 and 99 queries, inside the
+  97-104 window of entry 6. Scores were equal (152 base, 146 plus). With the limits of entry 6 those batches use
+  the conversion. receipts: docs/lance/receipts/
+- Cost: not re-run with the limits of entry 6 built in: HumanEval+ and MBPP+. The claim rests on the per-count
+  single-op comparison of entry 6 and on `GGML_CUDA_FA_Q8_MMA_MAX_QUERIES=64` removing the single-op difference.
+- Would change if: any default-mode difference from control is found within the limits of entry 6.
